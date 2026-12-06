@@ -30,6 +30,31 @@
       "purpose": "any"
     }
   ],
+  
+"screenshots": [
+  {
+    "src": "/bemo-home.jpg",
+    "sizes": "1080x1920",
+    "type": "image/jpeg",
+    "form_factor": "narrow",
+    "label": "Bemo AI Home Screen"
+  },
+  {
+    "src": "/bemo-chat.jpg",
+    "sizes": "1080x1920",
+    "type": "image/jpeg",
+    "form_factor": "narrow",
+    "label": "Bemo AI Chat"
+  },
+  {
+    "src": "/bemo-settings.jpg",
+    "sizes": "1080x1920",
+    "type": "image/jpeg",
+    "form_factor": "narrow",
+    "label": "Bemo AI Settings"
+  }
+],
+  
   "shortcuts": [
     {
       "name": "New Chat",
