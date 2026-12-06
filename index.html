@@ -1851,7 +1851,23 @@
       }
     }
 
-    loadCloudHistory();
+    loadCloudHistory().then(() => {
+  const action = new URLSearchParams(window.location.search).get("action");
+
+  if (action === "new-chat") {
+    startNewConversation();
+  } else if (action === "create-image") {
+    pillCreateImage.click();
+  } else if (action === "create-video") {
+    pillCreateVideo.click();
+  } else if (action === "find-info") {
+    pillFindInfo.click();
+  }
+
+  if (action) {
+    window.history.replaceState({}, "", window.location.pathname);
+  }
+});
     if (conversationLocked) setComposerLocked(true);
 
     function showTyping(show, label = "") {
