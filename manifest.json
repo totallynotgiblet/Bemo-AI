@@ -29,5 +29,27 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "New Chat",
+      "short_name": "New Chat",
+      "url": "/?action=new-chat"
+    },
+    {
+      "name": "Create Image",
+      "short_name": "Image",
+      "url": "/?action=create-image"
+    },
+    {
+      "name": "Create Video",
+      "short_name": "Video",
+      "url": "/?action=create-video"
+    },
+    {
+      "name": "Find Information",
+      "short_name": "Find Info",
+      "url": "/?action=find-info"
+    }
   ]
 }
