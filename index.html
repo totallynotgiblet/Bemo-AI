@@ -1851,8 +1851,10 @@
       }
     }
 
-    loadCloudHistory().then(() => {
-  const action = new URLSearchParams(window.location.search).get("action");
+    
+loadCloudHistory().then(() => {
+  const params = new URLSearchParams(window.location.search);
+  const action = params.get("action");
 
   if (action === "new-chat") {
     startNewConversation();
@@ -1862,12 +1864,27 @@
     pillCreateVideo.click();
   } else if (action === "find-info") {
     pillFindInfo.click();
+  } else if (action === "share") {
+    const sharedParts = [
+      params.get("title"),
+      params.get("text"),
+      params.get("url")
+    ].filter(Boolean);
+
+    const sharedContent = [...new Set(sharedParts)].join("\n");
+
+    if (sharedContent) {
+      userInput.value = sharedContent;
+      autoResizeInput();
+      userInput.focus();
+    }
   }
 
   if (action) {
     window.history.replaceState({}, "", window.location.pathname);
   }
 });
+    
     if (conversationLocked) setComposerLocked(true);
 
     function showTyping(show, label = "") {
