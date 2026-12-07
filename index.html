@@ -1855,6 +1855,23 @@
 loadCloudHistory().then(() => {
   const params = new URLSearchParams(window.location.search);
   const action = params.get("action");
+  
+  const protocolUrl = params.get("protocol");
+
+  if (protocolUrl) {
+    try {
+      const incomingUrl = new URL(protocolUrl);
+
+      if (incomingUrl.protocol === "web+bemo:") {
+        userInput.value = incomingUrl.href;
+        autoResizeInput();
+        userInput.focus();
+      }
+    } catch (error) {
+      console.warn("Invalid Bemo protocol URL:", error);
+    }
+  }
+  
 
   if (action === "new-chat") {
     startNewConversation();
