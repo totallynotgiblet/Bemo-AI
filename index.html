@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1b2a" />
   <link rel="manifest" href="/manifest.json" />
-  <title>Bemo AI v0.3.4.2</title>
+  <title>Bemo AI v0.3.4.5</title>
 
   <style>
     /* ============================================================
@@ -997,7 +997,7 @@
         </div>
         <div class="brand-info">
           <h1>Bemo AI</h1>
-          <span class="mode-tag" id="status-indicator">⚡ v0.3.4.2 · Local Demo</span>
+          <span class="mode-tag" id="status-indicator">⚡ v0.3.4.5 · Local Demo</span>
         </div>
       </div>
       <div class="header-actions">
@@ -1305,9 +1305,9 @@
 
     function updateStatusIndicator() {
       const labels = {
-        demo: "⚡ v0.3.4.2 · Local Demo",
-        groq: "⚡ v0.3.4.2 · Live Groq",
-        google: "⚡ v0.3.4.2 · Gemini 4 Argon"
+        demo: "⚡ v0.3.4.5 · Local Demo",
+        groq: "⚡ v0.3.4.5 · Live Groq",
+        google: "⚡ v0.3.4.5 · Gemini 4 Argon"
       };
       statusIndicator.textContent = labels[activeProvider] || labels.demo;
       statusIndicator.style.color = activeProvider === "demo" ? "var(--text-muted)" : "#00e5ff";
@@ -1434,12 +1434,21 @@
         html: `<p><strong>Bemo AI</strong></p><p>Created by <strong>Giblet Studios</strong>.</p><p>Development collaboration: <strong>Giblet and Bishoy</strong>.</p><p>AI-assisted development: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.2</strong></p><p>© 2026 Giblet Studios. All rights reserved.</p>`
       },
       changelog: {
-        title: "What's new — v0.3.4.2",
-        html: `<p><strong>🛡️ v0.3.4.2 Android-first Safety &amp; Cloud foundation</strong></p><p>Added glass-inspired responsive surfaces, per-message report controls, and cloud API integration hooks for history and moderation. A deployed backend is required to activate cloud features. Google Gemini and Groq integrations remain unchanged.</p><hr><p><strong>Previous features</strong></p><p>Refined personalization controls, voice synthesis management, language detection accuracy, and responsive chat stream behavior built atop <strong>v0.3.3.6</strong> and <strong>v0.3.3.5</strong>.</p>
-          <p><strong>🎨 v0.3.3.6 Personalization, Voice &amp; Auto-Language</strong></p><p>Added selectable visual themes (Midnight Navy, Deep Ocean, Aurora Violet, Solar Amber), browser speech voice selection, per-message &amp; auto Text-to-Speech (TTS), and automatic language detection.</p>
-          <p><strong>🆓 v0.3.3.5 Free Image Fallback &amp; Media</strong></p><p>Includes AI Horde &amp; Pollinations free image generation fallback, image engine selector, welcome hero screen, and inline media downloads.</p>`
-      }
-    };
+        title: "What's new — v0.3.4.5",
+        
+html: `<p><strong>☁️ v0.3.4.5 Groq Cloud Migration</strong></p>
+<p>Migrated Groq chat to a Cloudflare Worker, keeping the Groq API key securely on the server. Users no longer need to provide their own Groq API key to use Bemo's Groq chat.</p>
+<hr>
+<p><strong>🛡️ v0.3.4.2 Android-first Safety &amp; Cloud Foundation</strong></p>
+<p>Added glass-inspired responsive surfaces, per-message report controls, and cloud API integration hooks for history and moderation. A deployed backend is required to activate cloud features.</p>
+<hr>
+<p><strong>Previous features</strong></p>
+<p>Refined personalization controls, voice synthesis management, language detection accuracy, and responsive chat stream behavior built atop <strong>v0.3.3.6</strong> and <strong>v0.3.3.5</strong>.</p>
+<p><strong>🎨 v0.3.3.6 Personalization, Voice &amp; Auto-Language</strong></p>
+<p>Added selectable visual themes, browser speech voice selection, per-message and automatic Text-to-Speech, and automatic language detection.</p>
+<p><strong>🆓 v0.3.3.5 Free Image Fallback &amp; Media</strong></p>
+<p>Includes AI Horde and Pollinations free image generation fallback, image engine selector, welcome hero screen, and inline media downloads.</p>`
+  
 
     function showInfoPage(page) {
       const item = infoPages[page];
