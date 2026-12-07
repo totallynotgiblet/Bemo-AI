@@ -2062,41 +2062,50 @@ loadCloudHistory().then(() => {
       };
     }
 
-    async function fetchGroqReply(prompt, imageDataUrl = "") {
-      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${groqApiKey}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          model: "qwen/qwen3.8-27b",
-          messages: [
-            {
-              role: "system",
-              content: "You are Bemo, a friendly, optimistic, cheerful AI robot who wears a baseball cap with a 'B'. Speak warmly and concisely. Use occasional emojis like 🤖, 🧢, ⚡."
-            },
-            {
-              role: "user",
-              content: imageDataUrl
-                ? [
-                    { type: "text", text: prompt || "Please describe this image." },
-                    { type: "image_url", image_url: { url: imageDataUrl } }
-                  ]
-                : prompt
-            }
-          ]
-        })
-      });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const detail = data?.error?.message || data?.message || `HTTP ${response.status}`;
-        throw new Error(`Groq: ${detail}`);
-      }
-      const reply = data?.choices?.[0]?.message?.content;
-      if (!reply) throw new Error("Groq returned no reply text.");
-      return reply;
+    
+async function fetchGroqReply(prompt, imageDataUrl = "") {
+  const response = await fetch(
+    "https://bemoai.samysolimansalib79.workers.dev/",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "qwen/qwen3.8-27b",
+        messages: [
+          {
+            role: "system",
+            content: "You are Bemo, a friendly, optimistic, cheerful AI robot who wears a baseball cap with a 'B'. Speak warmly and concisely. Use occasional emojis like 🤖, 🧢, ⚡."
+          },
+          {
+            role: "user",
+            content: imageDataUrl
+              ? [
+                  { type: "text", text: prompt || "Please describe this image." },
+                  { type: "image_url", image_url: { url: imageDataUrl } }
+                ]
+              : prompt
+          }
+        ]
+      })
     }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const detail = data?.error?.message || data?.error || data?.message || `HTTP ${response.status}`;
+    throw new Error(`Bemo API: ${detail}`);
+  }
+
+  const reply = data?.choices?.[0]?.message?.content;
+
+  if (!reply) throw new Error("Bemo returned no reply text.");
+
+  return reply;
+}
+    
 
     async function fetchGoogleGeminiArgonReply(prompt, imageDataUrl = "") {
       if (!googleApiKey) throw new Error("Add your Google AI Studio API key in Config first.");
