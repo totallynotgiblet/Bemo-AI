@@ -30,30 +30,45 @@
       "purpose": "any"
     }
   ],
-  
+
 "screenshots": [
   {
     "src": "/bemo-home.jpg",
-    "sizes": "1080x1920",
+    "sizes": "720x1333",
     "type": "image/jpeg",
     "form_factor": "narrow",
     "label": "Bemo AI Home Screen"
   },
   {
     "src": "/bemo-chat.jpg",
-    "sizes": "1080x1920",
+    "sizes": "720x1322",
     "type": "image/jpeg",
     "form_factor": "narrow",
     "label": "Bemo AI Chat"
   },
   {
     "src": "/bemo-settings.jpg",
-    "sizes": "1080x1920",
+    "sizes": "641x668",
     "type": "image/jpeg",
-    "form_factor": "narrow",
+    "form_factor": "wide",
     "label": "Bemo AI Settings"
+  },
+  {
+    "src": "/bemo-desktop-greeting.jpg",
+    "sizes": "635x670",
+    "type": "image/jpeg",
+    "form_factor": "wide",
+    "label": "Bemo AI Desktop Greeting"
+  },
+  {
+    "src": "/bemo-desktop-welcome.jpg",
+    "sizes": "614x694",
+    "type": "image/jpeg",
+    "form_factor": "wide",
+    "label": "Bemo AI Desktop Welcome"
   }
 ],
+  
   
   "shortcuts": [
     {
