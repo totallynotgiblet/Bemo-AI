@@ -2339,10 +2339,6 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       }
 
       // 3. STANDARD CHAT ROUTE
-      if (activeProvider === "groq" && !groqApiKey) {
-        appendMessage("Add your Groq API key in Config, or switch to Demo Mode.", false, "simulated");
-        return;
-      }
       if (activeProvider === "google" && !googleApiKey) {
         appendMessage("Add your Google AI Studio API key in Config first.", false, "simulated");
         return;
