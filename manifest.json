@@ -92,19 +92,23 @@
       "url": "/?action=find-info"
     }
   ],
-  "share_target": {
-    "action": "/?action=share",
-    "method": "GET",
-    "enctype": "application/x-www-form-urlencoded",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-,
+"share_target": {
+  "action": "/?action=share",
+  "method": "GET",
+  "enctype": "application/x-www-form-urlencoded",
+  "params": {
+    "title": "title",
+    "text": "text",
+    "url": "url"
+  }
+},
 "launch_handler": {
   "client_mode": "navigate-existing"
-}
-      
-    }
+},
+"protocol_handlers": [
+  {
+    "protocol": "web+bemo",
+    "url": "/?protocol=%s"
   }
+]
 }
