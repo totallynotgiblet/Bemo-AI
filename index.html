@@ -1286,7 +1286,7 @@
 
     let groqApiKey = localStorage.getItem("bemo_groq_key") || "";
     let googleApiKey = localStorage.getItem("bemo_google_key") || "";
-    let activeProvider = localStorage.getItem("bemo_provider") || (googleApiKey ? "google" : (groqApiKey ? "groq" : "demo"));
+    let activeProvider = localStorage.getItem("bemo_provider") || (googleApiKey ? "google" : "groq");
     let imageEngine = localStorage.getItem("bemo_image_engine") || "auto";
     let gemmaModel = localStorage.getItem("bemo_gemma_model") || "gemini-4-argon";
     let imageModel = localStorage.getItem("bemo_image_model") || "gemini-3.1-flash-image";
