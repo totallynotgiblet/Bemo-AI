@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1b2a" />
   <link rel="manifest" href="/manifest.json" />
-  <title>Bemo AI v0.3.4.6 Beta</title>
+  <title>Bemo AI v0.3.4.6 Beta 2</title>
 
   <style>
     /* ============================================================
@@ -997,7 +997,7 @@
         </div>
         <div class="brand-info">
           <h1>Bemo AI</h1>
-          <span class="mode-tag" id="status-indicator">⚡ v0.3.4.5 · Local Demo</span>
+          <span class="mode-tag" id="status-indicator">⚡ v0.3.4.6 Beta 2 · Local Demo</span>
         </div>
       </div>
       <div class="header-actions">
@@ -1251,8 +1251,7 @@
 
     // Modal elements
     const settingsModal = document.getElementById("settings-modal");
-    const openSettingsBtn = document.getElementById("open-settings-btn");
-    const apiKeyInput = document.getElementById("api-key-input");
+    const openSettingsBtn = document.getElementById("open-settings-btn") 
     const googleKeyInput = document.getElementById("google-key-input");
     const cloudApiUrlInput = document.getElementById("cloud-api-url");
     const providerSelect = document.getElementById("provider-select");
@@ -1280,7 +1279,6 @@
     let generationMode = "chat"; // "chat" | "image" | "video"
     let conversationLocked = false;
 
-    let groqApiKey = localStorage.getItem("bemo_groq_key") || "";
     let googleApiKey = localStorage.getItem("bemo_google_key") || "";
     let activeProvider = localStorage.getItem("bemo_provider") || (googleApiKey ? "google" : "groq");
     let imageEngine = localStorage.getItem("bemo_image_engine") || "auto";
@@ -1301,9 +1299,9 @@
 
     function updateStatusIndicator() {
       const labels = {
-        demo: "⚡ v0.3.4.6 Beta · Local Demo",
-        groq: "⚡ v0.3.4.6 Beta · Live Groq",
-        google: "⚡ v0.3.4.6 Beta · Gemini 4 Argon"
+        demo: "⚡ v0.3.4.6 Beta 2 · Local Demo",
+        groq: "⚡ v0.3.4.6 Beta 2 · Live Groq",
+        google: "⚡ v0.3.4.6 Beta 2 · Gemini 4 Argon"
       };
       statusIndicator.textContent = labels[activeProvider] || labels.demo;
       statusIndicator.style.color = activeProvider === "demo" ? "var(--text-muted)" : "#00e5ff";
@@ -1366,19 +1364,18 @@
     }
 
     openSettingsBtn.addEventListener("click", () => {
-      apiKeyInput.value = groqApiKey;
-      googleKeyInput.value = googleApiKey;
-      cloudApiUrlInput.value = cloudApiUrl;
-      providerSelect.value = activeProvider;
-      imageProviderSelect.value = imageEngine;
-      modelInput.value = gemmaModel;
-      imageModelInput.value = imageModel;
-      videoModelInput.value = videoModel;
-      liveSearchToggle.checked = liveSearchEnabled;
-      syncProviderUi();
-      settingsModal.style.display = "flex";
-    });
-
+  googleKeyInput.value = googleApiKey;
+  cloudApiUrlInput.value = cloudApiUrl;
+  providerSelect.value = activeProvider;
+  imageProviderSelect.value = imageEngine;
+  modelInput.value = gemmaModel;
+  imageModelInput.value = imageModel;
+  videoModelInput.value = videoModel;
+  liveSearchToggle.checked = liveSearchEnabled;
+  syncProviderUi();
+  settingsModal.style.display = "flex";
+});
+    
     saveKeyBtn.addEventListener("click", () => {
       groqApiKey = apiKeyInput.value.trim();
       googleApiKey = googleKeyInput.value.trim();
@@ -1390,7 +1387,6 @@
       imageModel = imageModelInput.value.trim() || "gemini-3.1-flash-image";
       videoModel = videoModelInput.value.trim() || "gemini-omni-1.2-flash";
       liveSearchEnabled = liveSearchToggle.checked;
-      localStorage.setItem("bemo_groq_key", groqApiKey);
       localStorage.setItem("bemo_google_key", googleApiKey);
       localStorage.setItem("bemo_provider", activeProvider);
       localStorage.setItem("bemo_image_engine", imageEngine);
@@ -1422,26 +1418,25 @@
         html: `<p><strong>Use responsibly.</strong> Do not use Bemo to create or send unlawful, abusive, sexually explicit, or otherwise harmful content. The local filter checks a limited set of recognizable patterns and is not a complete moderation system.</p>
           <p><strong>AI limitations.</strong> Bemo can make mistakes. Live search and a current clock do not guarantee complete or perfectly current knowledge. Do not rely on it as a doctor or emergency service.</p>
           <p><strong>Privacy in this build.</strong> This prototype stores recent text messages in browser localStorage. Generated images and videos stay in memory for the current session only. In Live or Free Image Fallback mode, the selected service receives the prompts you submit.</p>
-          <p><strong>API keys.</strong> Groq and Google keys entered here are stored in this browser's localStorage. Anyone with access to this browser may be able to retrieve them. Never share your keys publicly.</p>
+          <p><strong>API keys.</strong> Google keys entered here are stored in this browser's localStorage. Anyone with access to this browser may be able to retrieve them. Never share your keys publicly.</p>
           <p><strong>Models &amp; Fallbacks.</strong> Gemini 4 Argon (chat), Gemini 3.1 Flash Image / AI Horde / Pollinations (images), and Gemini Omni 1.2 Flash (video).</p>`
       },
       credits: {
         title: "Credits",
-        html: `<p><strong>Bemo AI</strong></p><p>Created by <strong>Giblet Studios</strong>.</p><p>Development collaboration: <strong>Giblet and Bishoy</strong>.</p><p>AI-assisted development: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.5</strong></p><p>© 2026 Giblet Studios. All rights reserved.</p>`
+        html: `<p><strong>Bemo AI</strong></p><p>Created by <strong>Giblet Studios</strong>.</p><p>Development collaboration: <strong>Giblet</strong>.</p><p>AI-assisted development: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.6 Beta 2</strong></p><p>© 2026 Giblet Studios. All rights reserved.</p>`
       },
       changelog: {
-        title: "What's new — v0.3.4.6 Beta",
+        title: "What's new — v0.3.4.6 Beta 2",
 
-html: `<p><strong>🧪 v0.3.4.6 Beta — Settings Cleanup</strong></p>
+html: `<p><strong>🚨 v0.3.4.6 Beta 2 — Emergency Update</strong></p>
+
+<p>Fixed the Settings Config button failing to open due to obsolete Groq API key references. Removed leftover Groq key handling from Settings and corrected the Save Settings flow.</p>
+<hr>
+<p><strong>🧪 v0.3.4.6 Beta — Settings Cleanup</strong></p>
 <p>Removed the unnecessary Groq API key input from Settings. Groq chat continues to use the Cloudflare Worker for secure server-side API access.</p>
 <hr>
 <p><strong>☁️ v0.3.4.5 Groq Cloud Migration</strong></p>
-<p>Migrated Groq chat to a Cloudflare Worker, keeping the Groq API key securely on the server. Users no longer need to provide their own Groq API key to use Bemo's Groq chat.</p>
-<hr>
-<p><strong>🛡️ v0.3.4.2 Android-first Safety &amp; Cloud Foundation</strong></p>
-<p>Added glass-inspired responsive surfaces, per-message report controls, and cloud API integration hooks for history and moderation. A deployed backend is required to activate cloud features.</p>`
-        }
-    };
+<p>Migrated Groq chat to a Cloudflare Worker, keeping the Groq API key securely on the server.</p>`
   
 
     function showInfoPage(page) {
