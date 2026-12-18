@@ -2169,7 +2169,6 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       const apiHeaders = {
         "x-goog-api-key": googleApiKey,
         "Content-Type": "application/json",
-        "Api-Revision": "2026-05-20"
       };
       const fetchJson = async (url, options, timeoutMs) => {
         const controller = new AbortController();
