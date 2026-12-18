@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1b2a" />
   <link rel="manifest" href="/manifest.json" />
-  <title>Bemo AI v0.3.4.6 Beta 4</title>
+  <title>Bemo AI v0.3.4.6 Beta 5</title>
 
   <style>
     /* ============================================================
@@ -997,7 +997,7 @@
         </div>
         <div class="brand-info">
           <h1>Bemo AI</h1>
-          <span class="mode-tag" id="status-indicator">⚡ v0.3.4.6 Beta 4 · Local Demo</span>
+          <span class="mode-tag" id="status-indicator">⚡ v0.3.4.6 Beta 5 · Local Demo</span>
         </div>
       </div>
       <div class="header-actions">
@@ -1137,7 +1137,7 @@
         <div class="settings-grid">
           <div class="field-group">
             <label for="model-input">Google Chat Model ID</label>
-            <input type="text" id="model-input" value="gemini-4-argon" autocomplete="off" />
+            <input type="text" id="model-input" value="gemini-4-carbon" autocomplete="off" />
           </div>
 
           <div class="field-group">
@@ -1282,7 +1282,12 @@
     let googleApiKey = localStorage.getItem("bemo_google_key") || "";
     let activeProvider = localStorage.getItem("bemo_provider") || (googleApiKey ? "google" : "groq");
     let imageEngine = localStorage.getItem("bemo_image_engine") || "auto";
-    let gemmaModel = localStorage.getItem("bemo_gemma_model") || "gemini-4-argon";
+    let gemmaModel = localStorage.getItem("bemo_gemma_model") || "gemini-4-carbon";
+    // Migrate saved settings away from the retired Gemini 4 Argon model.
+    if (gemmaModel === "gemini-4-argon") {
+      gemmaModel = "gemini-4-carbon";
+      localStorage.setItem("bemo_gemma_model", gemmaModel);
+    }
     let imageModel = localStorage.getItem("bemo_image_model") || "gemini-3.1-flash-image";
     let videoModel = localStorage.getItem("bemo_video_model") || "gemini-omni-1.2-flash";
     let liveSearchEnabled = localStorage.getItem("bemo_live_search") !== "false";
@@ -1300,8 +1305,8 @@
     function updateStatusIndicator() {
       const labels = {
         demo: "⚡ v0.3.4.6 Beta 2 · Local Demo",
-        groq: "⚡ v0.3.4.6 Beta 4 · Live Groq",
-        google: "⚡ v0.3.4.6 Beta 4 · Gemini 4 Argon"
+        groq: "⚡ v0.3.4.6 Beta 5 · Live Groq",
+        google: "⚡ v0.3.4.6 Beta 5 · Gemini 4 Carbon"
       };
       statusIndicator.textContent = labels[activeProvider] || labels.demo;
       statusIndicator.style.color = activeProvider === "demo" ? "var(--text-muted)" : "#00e5ff";
@@ -1382,7 +1387,7 @@
       localStorage.setItem("bemo_cloud_api_url", cloudApiUrl);
       activeProvider = providerSelect.value;
       imageEngine = imageProviderSelect.value;
-      gemmaModel = modelInput.value.trim() || "gemini-4-argon";
+      gemmaModel = modelInput.value.trim() || "gemini-4-carbon";
       imageModel = imageModelInput.value.trim() || "gemini-3.1-flash-image";
       videoModel = videoModelInput.value.trim() || "gemini-omni-1.2-flash";
       liveSearchEnabled = liveSearchToggle.checked;
@@ -1422,15 +1427,19 @@
       },
       credits: {
         title: "Credits",
-        html: `<p><strong>Bemo AI</strong></p><p>Created by <strong>Giblet Studios</strong>.</p><p>Development collaboration: <strong>Giblet</strong>.</p><p>AI-assisted development: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.6 Beta 4</strong></p><p>© 2026 Giblet Studios. All rights reserved.</p>`
+        html: `<p><strong>Bemo AI</strong></p><p>Created by <strong>Giblet Studios</strong>.</p><p>Development collaboration: <strong>Giblet</strong>.</p><p>AI-assisted development: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.6 Beta 5</strong></p><p>© 2026 Giblet Studios. All rights reserved.</p>`
       },
       changelog: {
-        title: "What's new — v0.3.4.6 Beta 4",
+        title: "What's new — v0.3.4.6 Beta 5",
 
-html: `<p><strong>🧠 v0.3.4.6 Beta 4 — Current Knowledge Instructions</strong></p>
+html: `<p><strong>🧩 v0.3.4.6 Beta 5 — Gemini Model Migration</strong></p>
+
+<p>Updated the default Gemini chat model from the retired Gemini 4 Argon to Gemini 4 Carbon. Existing saved Argon settings are automatically migrated to Carbon.</p>
+<hr>
+<p><strong>🧠 v0.3.4.6 Beta 4 — Current Knowledge Instructions</strong></p>
 
 <p>Updated Bemo's Gemini system instructions to stop guessing a fixed training cutoff date, use the device's current date, and rely on Google Search grounding for recent facts when enabled.</p>
-<hr>
+
 <p><strong>🧪 v0.3.4.6 Beta 3 — Chat History Fix</strong></p>
 
 <p>Fixed the New button restoring an old browser-only conversation. Starting a new chat now clears the retired legacy chat cache while preserving settings and API keys.</p>
@@ -2139,7 +2148,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         inputParts.push({ type: "image", data: match[2], mime_type: match[1] });
       }
       const body = {
-        model: gemmaModel || "gemini-4-argon",
+        model: gemmaModel || "gemini-4-carbon",
         input: inputParts,
         system_instruction: systemInstruction,
         generation_config: { thinking_level: "medium", max_output_tokens: 1600 },
