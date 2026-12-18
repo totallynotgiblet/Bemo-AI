@@ -1109,7 +1109,7 @@
               <option value="google">Google AI Studio · Gemini 4 Argon</option>
             </select>
           </div>
-
+        <div class="settings-grid">
           <div class="field-group">
             <label for="image-provider-select">Image Generation Engine</label>
             <select id="image-provider-select">
@@ -1376,8 +1376,7 @@
   settingsModal.style.display = "flex";
 });
     
-    saveKeyBtn.addEventListener("click", () => {
-      groqApiKey = apiKeyInput.value.trim();
+    saveKeyBtn.addEventListener("click", () =>  
       googleApiKey = googleKeyInput.value.trim();
       cloudApiUrl = cloudApiUrlInput.value.trim().replace(/\/$/, "");
       localStorage.setItem("bemo_cloud_api_url", cloudApiUrl);
