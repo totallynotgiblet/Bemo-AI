@@ -1292,7 +1292,9 @@
     let imageModel = localStorage.getItem("bemo_image_model") || "gemini-3.1-flash-image";
     let videoModel = localStorage.getItem("bemo_video_model") || "gemini-omni-1.2-flash";
     let liveSearchEnabled = localStorage.getItem("bemo_live_search") !== "false";
-    let previousInteractionId = localStorage.getItem("bemo_argon_previous_interaction") || "";
+    // Gemini interaction chaining is temporarily disabled to prevent stale/in-progress parent IDs.
+    let previousInteractionId = ""; 
+    localStorage.removeItem("bemo_argon_previous_interaction");
     // Chat content is no longer written to LocalStorage in this build.
     // Only the backend URL and conversation identifier are kept locally.
     let cloudApiUrl = localStorage.getItem("bemo_cloud_api_url") || "";
@@ -2151,7 +2153,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         store: true,
         background: true
       };
-      if (previousInteractionId) body.previous_interaction_id = previousInteractionId;
+      // Do not send previous_interaction_id until chaining is re-enabled safely.
       if (liveSearchEnabled) body.tools = [{ type: "google_search", search_types: ["web_search"] }];
 
       const apiUrl = "https://generativelanguage.googleapis.com/v1beta/interactions";
@@ -2246,9 +2248,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         throw new Error("Gemini returned an unexpected interaction status: " + status);
       }
 
-      // Only completed interactions may be used as the parent of a future turn.
-      previousInteractionId = interaction.id;
-      localStorage.setItem("bemo_argon_previous_interaction", previousInteractionId);
+      // Intentionally do not persist or chain interaction IDs in this hotfix.
 
       const outputText = (result?.steps || [])
         .filter(step => step.type === "model_output")
