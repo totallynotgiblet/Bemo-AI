@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1b2a" />
   <link rel="manifest" href="/manifest.json" />
-  <title>Bemo AI v0.3.4.6 Beta 6</title>
+  <title>Bemo AI v0.3.4.6 Beta 7</title>
 
   <style>
     /* ============================================================
@@ -1137,7 +1137,7 @@
         <div class="settings-grid">
           <div class="field-group">
             <label for="model-input">Google Chat Model ID</label>
-            <input type="text" id="model-input" value="gemini-3.8-flash" autocomplete="off" />
+            <input type="text" id="model-input" value="gemini-4-hydrogen" autocomplete="off" />
           </div>
 
           <div class="field-group">
@@ -1282,11 +1282,12 @@
     let googleApiKey = localStorage.getItem("bemo_google_key") || "";
     let activeProvider = localStorage.getItem("bemo_provider") || (googleApiKey ? "google" : "groq");
     let imageEngine = localStorage.getItem("bemo_image_engine") || "auto";
-    let gemmaModel = localStorage.getItem("bemo_gemma_model") || "gemini-3.8-flash";
-    // Migrate saved settings away from the retired Gemini 4 Argon model.
-    if (gemmaModel === "gemini-4-argon" || gemmaModel === "gemini-4-carbon") {
-      gemmaModel = "gemini-3.8-flash";
+    let gemmaModel = localStorage.getItem("bemo_gemma_model") || "gemini-4-hydrogen";
+    // Move previous default chat models to Hydrogen and discard incompatible prior-turn IDs.
+    if (["gemini-3.8-flash", "gemini-4-argon", "gemini-4-carbon"].includes(gemmaModel)) {
+      gemmaModel = "gemini-4-hydrogen";
       localStorage.setItem("bemo_gemma_model", gemmaModel);
+      localStorage.removeItem("bemo_argon_previous_interaction");
     }
     let imageModel = localStorage.getItem("bemo_image_model") || "gemini-3.1-flash-image";
     let videoModel = localStorage.getItem("bemo_video_model") || "gemini-omni-1.2-flash";
@@ -1305,8 +1306,8 @@
     function updateStatusIndicator() {
       const labels = {
         demo: "⚡ v0.3.4.6 Beta 2 · Local Demo",
-        groq: "⚡ v0.3.4.6 Beta 6 · Live Groq",
-        google: "⚡ v0.3.4.6 Beta 6 · Gemini 3.8 Flash"
+        groq: "⚡ v0.3.4.6 Beta 7 · Live Groq",
+        google: "⚡ v0.3.4.6 Beta 7 · Gemini 4 Hydrogen"
       };
       statusIndicator.textContent = labels[activeProvider] || labels.demo;
       statusIndicator.style.color = activeProvider === "demo" ? "var(--text-muted)" : "#00e5ff";
@@ -1387,7 +1388,7 @@
       localStorage.setItem("bemo_cloud_api_url", cloudApiUrl);
       activeProvider = providerSelect.value;
       imageEngine = imageProviderSelect.value;
-      gemmaModel = modelInput.value.trim() || "gemini-3.8-flash";
+      gemmaModel = modelInput.value.trim() || "gemini-4-hydrogen";
       imageModel = imageModelInput.value.trim() || "gemini-3.1-flash-image";
       videoModel = videoModelInput.value.trim() || "gemini-omni-1.2-flash";
       liveSearchEnabled = liveSearchToggle.checked;
@@ -1423,16 +1424,20 @@
           <p><strong>AI limitations.</strong> Bemo can make mistakes. Live search and a current clock do not guarantee complete or perfectly current knowledge. Do not rely on it as a doctor or emergency service.</p>
           <p><strong>Privacy in this build.</strong> This prototype stores recent text messages in browser localStorage. Generated images and videos stay in memory for the current session only. In Live or Free Image Fallback mode, the selected service receives the prompts you submit.</p>
           <p><strong>API keys.</strong> Google keys entered here are stored in this browser's localStorage. Anyone with access to this browser may be able to retrieve them. Never share your keys publicly.</p>
-          <p><strong>Models &amp; Fallbacks.</strong> Gemini 4 Argon (chat), Gemini 3.1 Flash Image / AI Horde / Pollinations (images), and Gemini Omni 1.2 Flash (video).</p>`
+          <p><strong>Models &amp; Fallbacks.</strong> Gemini 4 Hydrogen (chat), Gemini 3.1 Flash Image / AI Horde / Pollinations (images), and Gemini Omni 1.2 Flash (video).</p>`
       },
       credits: {
         title: "Credits",
-        html: `<p><strong>Bemo AI</strong></p><p>Created by <strong>Giblet Studios</strong>.</p><p>Development collaboration: <strong>Giblet</strong>.</p><p>AI-assisted development: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.6 Beta 6</strong></p><p>© 2026 Giblet Studios. All rights reserved.</p>`
+        html: `<p><strong>Bemo AI</strong></p><p>Created by <strong>Giblet Studios</strong>.</p><p>Development collaboration: <strong>Giblet</strong>.</p><p>AI-assisted development: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.6 Beta 7</strong></p><p>© 2026 Giblet Studios. All rights reserved.</p>`
       },
       changelog: {
-        title: "What's new — v0.3.4.6 Beta 6",
+        title: "What's new — v0.3.4.6 Beta 7",
 
-html: `<p><strong>⚡ v0.3.4.6 Beta 6 — Free-Tier Gemini Switch</strong></p>
+html: `<p><strong>🚀 v0.3.4.6 Beta 7 — Gemini 4 Hydrogen</strong></p>
+
+<p>Changed the default Gemini chat model to Gemini 4 Hydrogen, which has available Free Tier quota in the Default Gemini Project. Existing saved Gemini 3.8 Flash, Argon, and Carbon settings are migrated to Hydrogen. Previous-model conversation IDs are cleared during migration to avoid incompatible chat history.</p>
+<hr>
+<p><strong>⚡ v0.3.4.6 Beta 6 — Free-Tier Gemini Switch</strong></p>
 
 <p>Changed the default Gemini chat model to Gemini 3.8 Flash, which has available Free Tier quota in the current Google AI Studio dashboard. Existing saved Gemini 4 Argon and Carbon settings are automatically migrated to Gemini 3.8 Flash.</p>
 <hr>
@@ -2152,7 +2157,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         inputParts.push({ type: "image", data: match[2], mime_type: match[1] });
       }
       const body = {
-        model: gemmaModel || "gemini-3.8-flash",
+        model: gemmaModel || "gemini-4-hydrogen",
         input: inputParts,
         system_instruction: systemInstruction,
         generation_config: { thinking_level: "medium", max_output_tokens: 1600 },
