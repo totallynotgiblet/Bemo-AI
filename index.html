@@ -1376,7 +1376,7 @@
   settingsModal.style.display = "flex";
 });
     
-    saveKeyBtn.addEventListener("click", () =>  
+    saveKeyBtn.addEventListener("click", () =>  {
       googleApiKey = googleKeyInput.value.trim();
       cloudApiUrl = cloudApiUrlInput.value.trim().replace(/\/$/, "");
       localStorage.setItem("bemo_cloud_api_url", cloudApiUrl);
