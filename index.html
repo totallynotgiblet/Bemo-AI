@@ -2183,17 +2183,36 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         }
       };
 
-      const interaction = await fetchJson(apiUrl, {
-        method: "POST",
-        headers: apiHeaders,
-        body: JSON.stringify(body)
-      }, 45000, "creating the interaction");
+      let interaction;
+      try {
+        interaction = await fetchJson(apiUrl, {
+          method: "POST",
+          headers: apiHeaders,
+          body: JSON.stringify(body)
+        }, 45000, "creating the interaction");
+      } catch (err) {
+        const detail = String(err && err.message || err).toLowerCase();
+        if (body.previous_interaction_id && (
+          detail.includes("previousinteractionid") ||
+          detail.includes("previous_interaction_id") ||
+          (detail.includes("incomplete") && detail.includes("interaction"))
+        )) {
+          previousInteractionId = "";
+          localStorage.removeItem("bemo_argon_previous_interaction");
+          delete body.previous_interaction_id;
+          interaction = await fetchJson(apiUrl, {
+            method: "POST",
+            headers: apiHeaders,
+            body: JSON.stringify(body)
+          }, 45000, "retrying without the stale conversation link");
+        } else {
+          throw err;
+        }
+      }
 
       if (!interaction.id) {
         throw new Error("Gemini did not return an interaction ID for background execution.");
       }
-      previousInteractionId = interaction.id;
-      localStorage.setItem("bemo_argon_previous_interaction", previousInteractionId);
 
       let result = interaction;
       let status = result.status || "in_progress";
@@ -2226,6 +2245,10 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       if (status !== "completed") {
         throw new Error("Gemini returned an unexpected interaction status: " + status);
       }
+
+      // Only completed interactions may be used as the parent of a future turn.
+      previousInteractionId = interaction.id;
+      localStorage.setItem("bemo_argon_previous_interaction", previousInteractionId);
 
       const outputText = (result?.steps || [])
         .filter(step => step.type === "model_output")
