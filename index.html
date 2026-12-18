@@ -2159,7 +2159,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         "x-goog-api-key": googleApiKey,
         "Content-Type": "application/json",
       };
-      const fetchJson = async (url, options, timeoutMs) => {
+      const fetchJson = async (url, options, timeoutMs, stage) => {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
         try {
@@ -2167,12 +2167,15 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
           const data = await response.json().catch(() => ({}));
           if (!response.ok) {
             const detail = data?.error?.message || data?.message || ("HTTP " + response.status);
-            throw new Error("Gemini API: " + detail);
+            throw new Error("Gemini API while " + stage + ": " + detail);
           }
           return data;
         } catch (err) {
           if (err && err.name === "AbortError") {
-            throw new Error("Gemini connection timed out while checking the background interaction.");
+            throw new Error("Gemini connection timed out while " + stage + ".");
+          }
+          if (err instanceof TypeError && /fetch/i.test(err.message)) {
+            throw new Error("Gemini network error while " + stage + ": " + err.message);
           }
           throw err;
         } finally {
@@ -2184,7 +2187,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         method: "POST",
         headers: apiHeaders,
         body: JSON.stringify(body)
-      }, 45000);
+      }, 45000, "creating the interaction");
 
       if (!interaction.id) {
         throw new Error("Gemini did not return an interaction ID for background execution.");
@@ -2204,8 +2207,8 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         await new Promise(resolve => setTimeout(resolve, 5000));
         result = await fetchJson(apiUrl + "/" + encodeURIComponent(interaction.id), {
           method: "GET",
-          headers: apiHeaders
-        }, 30000);
+          headers: { "x-goog-api-key": googleApiKey }
+        }, 30000, "checking the background interaction");
         status = result.status || "in_progress";
       }
 
