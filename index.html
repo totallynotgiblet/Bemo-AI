@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1b2a" />
   <link rel="manifest" href="/manifest.json" />
-  <title>Bemo AI v0.3.4.6 Beta 8</title>
+  <title>Bemo AI v0.3.4.6 Beta 9</title>
 
   <style>
     /* ============================================================
@@ -1137,7 +1137,7 @@
         <div class="settings-grid">
           <div class="field-group">
             <label for="model-input">Google Chat Model ID</label>
-            <input type="text" id="model-input" value="gemini-4-hydrogen" autocomplete="off" />
+            <input type="text" id="model-input" value="gemini-3.8-flash" autocomplete="off" />
           </div>
 
           <div class="field-group">
@@ -1282,13 +1282,13 @@
     let googleApiKey = localStorage.getItem("bemo_google_key") || "";
     let activeProvider = localStorage.getItem("bemo_provider") || (googleApiKey ? "google" : "groq");
     let imageEngine = localStorage.getItem("bemo_image_engine") || "auto";
-    let gemmaModel = localStorage.getItem("bemo_gemma_model") || "gemini-4-hydrogen";
-    // Move previous default chat models to Hydrogen and discard incompatible prior-turn IDs.
-    if (["gemini-3.8-flash", "gemini-4-argon", "gemini-4-carbon"].includes(gemmaModel)) {
-      gemmaModel = "gemini-4-hydrogen";
+    let gemmaModel = localStorage.getItem("bemo_gemma_model") || "gemini-3.8-flash";
+    // Beta 9 standardizes Gemini chat on GenerateContent and Gemini 3.8 Flash.
+    if (["gemini-4-hydrogen", "gemini-4-argon", "gemini-4-carbon"].includes(gemmaModel)) {
+      gemmaModel = "gemini-3.8-flash";
       localStorage.setItem("bemo_gemma_model", gemmaModel);
-      localStorage.removeItem("bemo_argon_previous_interaction");
     }
+    localStorage.removeItem("bemo_argon_previous_interaction");
     let imageModel = localStorage.getItem("bemo_image_model") || "gemini-3.1-flash-image";
     let videoModel = localStorage.getItem("bemo_video_model") || "gemini-omni-1.2-flash";
     let liveSearchEnabled = localStorage.getItem("bemo_live_search") !== "false";
@@ -1307,9 +1307,9 @@
 
     function updateStatusIndicator() {
       const labels = {
-        demo: "⚡ v0.3.4.6 Beta 8 · Local Demo",
-        groq: "⚡ v0.3.4.6 Beta 8 · Live Groq",
-        google: "⚡ v0.3.4.6 Beta 8 · Gemini 4 Hydrogen"
+        demo: "⚡ v0.3.4.6 Beta 9 · Local Demo",
+        groq: "⚡ v0.3.4.6 Beta 9 · Live Groq",
+        google: "⚡ v0.3.4.6 Beta 9 · Gemini 3.8 Flash"
       };
       statusIndicator.textContent = labels[activeProvider] || labels.demo;
       statusIndicator.style.color = activeProvider === "demo" ? "var(--text-muted)" : "#00e5ff";
@@ -1390,7 +1390,7 @@
       localStorage.setItem("bemo_cloud_api_url", cloudApiUrl);
       activeProvider = providerSelect.value;
       imageEngine = imageProviderSelect.value;
-      gemmaModel = modelInput.value.trim() || "gemini-4-hydrogen";
+      gemmaModel = modelInput.value.trim() || "gemini-3.8-flash";
       imageModel = imageModelInput.value.trim() || "gemini-3.1-flash-image";
       videoModel = videoModelInput.value.trim() || "gemini-omni-1.2-flash";
       liveSearchEnabled = liveSearchToggle.checked;
@@ -1426,24 +1426,24 @@
           <p><strong>AI limitations.</strong> Bemo can make mistakes. Live search and a current clock do not guarantee complete or perfectly current knowledge. Do not rely on it as a doctor or emergency service.</p>
           <p><strong>Privacy in this build.</strong> This prototype stores recent text messages in browser localStorage. Generated images and videos stay in memory for the current session only. In Live or Free Image Fallback mode, the selected service receives the prompts you submit.</p>
           <p><strong>API keys.</strong> Google keys entered here are stored in this browser's localStorage. Anyone with access to this browser may be able to retrieve them. Never share your keys publicly.</p>
-          <p><strong>Models &amp; Fallbacks.</strong> Gemini 4 Hydrogen (chat), Gemini 3.1 Flash Image / AI Horde / Pollinations (images), and Gemini Omni 1.2 Flash (video).</p>`
+          <p><strong>Models &amp; Fallbacks.</strong> Gemini 3.8 Flash (chat), Gemini 3.1 Flash Image / AI Horde / Pollinations (images), and Gemini Omni 1.2 Flash (video).</p>`
       },
       credits: {
         title: "Credits",
-        html: `<p><strong>Bemo AI</strong></p><p>Created by <strong>Giblet Studios</strong>.</p><p>Development collaboration: <strong>Giblet</strong>.</p><p>AI-assisted development: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.6 Beta 8</strong></p><p>© 2026 Giblet Studios. All rights reserved.</p>`
+        html: `<p><strong>Bemo AI</strong></p><p>Created by <strong>Giblet Studios</strong>.</p><p>Development collaboration: <strong>Giblet</strong>.</p><p>AI-assisted development: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.6 Beta 9</strong></p><p>© 2026 Giblet Studios. All rights reserved.</p>`
       },
       changelog: {
-        title: "What's new — v0.3.4.6 Beta 8",
+        title: "What's new — v0.3.4.6 Beta 9",
 
-html: `<p><strong>🚀 v0.3.4.6 Beta 8 — Gemini Background Execution</strong></p>
+html: `<p><strong>🚀 v0.3.4.6 Beta 9 — Gemini GenerateContent</strong></p>
 
-  <p>Moved Gemini chat requests to background execution so long-running responses can continue on Google servers instead of being cut off by the old 45-second response wait. Bemo now checks the interaction status and reports provider-side failures with their error details.</p>
+  <p>Moved Gemini chat from the Interactions API to the standard GenerateContent API using Gemini 3.8 Flash. Conversation history is sent directly with each request, removing interaction IDs, background polling, and server-side interaction chaining from chat.</p>
 
   <hr>
 
-  <p><strong>🚀 v0.3.4.6 Beta 7 — Gemini 4 Hydrogen</strong></p>
+  <p><strong>🚀 v0.3.4.6 Beta 7 — Gemini 3.8 Flash</strong></p>
 
-<p>Changed the default Gemini chat model to Gemini 4 Hydrogen, which has available Free Tier quota in the Default Gemini Project. Existing saved Gemini 3.8 Flash, Argon, and Carbon settings are migrated to Hydrogen. Previous-model conversation IDs are cleared during migration to avoid incompatible chat history.</p>
+<p>Changed the default Gemini chat model to Gemini 3.8 Flash, which has available Free Tier quota in the Default Gemini Project. Existing saved Gemini 3.8 Flash, Argon, and Carbon settings are migrated to Hydrogen. Previous-model conversation IDs are cleared during migration to avoid incompatible chat history.</p>
 <hr>
 <p><strong>⚡ v0.3.4.6 Beta 6 — Free-Tier Gemini Switch</strong></p>
 
@@ -1856,11 +1856,11 @@ html: `<p><strong>🚀 v0.3.4.6 Beta 8 — Gemini Background Execution</strong><
       chatStream.insertBefore(row, typingRow);
       scrollToBottom();
 
+      const storedText = media
+        ? `${text}\n[Generated ${media.type} shown in previous session]`
+        : String(text);
+      savedMessages.push({ text: storedText, isUser: !!isUser, badgeMode: resolvedBadge });
       if (persist) {
-        const storedText = media
-          ? `${text}\n[Generated ${media.type} shown in previous session]`
-          : String(text);
-        savedMessages.push({ text: storedText, isUser: !!isUser, badgeMode: resolvedBadge });
         // Cloud is the source of truth. Never persist message bodies in LocalStorage.
         saveCloudMessage(storedText, !!isUser, resolvedBadge).catch(err => showCloudNotice("Message could not sync to cloud: " + err.message));
       }
@@ -2122,7 +2122,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
 }
     
 
-    async function fetchGoogleGeminiArgonReply(prompt, imageDataUrl = "") {
+    async function fetchGoogleGeminiGenerateContentReply(prompt, imageDataUrl = "") {
       if (!googleApiKey) throw new Error("Add your Google AI Studio API key in Config first.");
       const now = new Date();
       const localDateTime = new Intl.DateTimeFormat(undefined, { dateStyle: "full", timeStyle: "long" }).format(now);
@@ -2134,129 +2134,82 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         "Do not guess or volunteer a specific training-data cutoff date. Your training may not include the latest events, so never present outdated training knowledge as current.",
         "For recent, changing, or date-sensitive facts, use Google Search grounding when it is enabled. Clearly distinguish verified current information from older background knowledge; if current information cannot be verified, say so.",
         "Use the device-supplied current date and time above as the present. Do not claim the current date is in 2024 or another outdated year unless reliable evidence establishes that context.",
-        "Do not claim to know everything or to learn permanently from chats. Use the conversation history supplied by the API to maintain context.",
+        "Do not claim to know everything or to learn permanently from chats. Use the conversation history supplied in this request to maintain context.",
         "Use standard Markdown for bold, italic, lists and code. Do not put literal asterisks around words unless the user asks for raw Markdown.",
         "Keep responses age-appropriate and safe.",
         "Detected user prompt language: " + (autoLangEnabled ? detectLanguageCode(prompt) : "auto") + ". Respond in the user's language when appropriate."
       ].join("\n");
-      const inputParts = [{ type: "text", text: prompt || "Please describe this image." }];
+
+      const contents = savedMessages
+        .slice(-30)
+        .map(item => ({
+          role: item.isUser ? "user" : "model",
+          parts: [{ text: String(item.text || "") }]
+        }))
+        .filter(item => item.parts[0].text.trim());
+
+      if (!contents.length || contents[contents.length - 1].role !== "user") {
+        contents.push({ role: "user", parts: [{ text: prompt || "Please describe this image." }] });
+      }
+
       if (imageDataUrl) {
         const match = imageDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/);
         if (!match) throw new Error("The selected image format could not be identified.");
-        inputParts.push({ type: "image", data: match[2], mime_type: match[1] });
+        contents[contents.length - 1].parts.push({
+          inlineData: { mimeType: match[1], data: match[2] }
+        });
       }
+
       const body = {
-        model: gemmaModel || "gemini-4-hydrogen",
-        input: inputParts,
-        system_instruction: systemInstruction,
-        generation_config: { thinking_level: "medium", max_output_tokens: 1600 },
-        store: true,
-        background: true
+        contents,
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        generationConfig: { maxOutputTokens: 1600, thinkingConfig: { thinkingLevel: "MEDIUM" } }
       };
-      // Do not send previous_interaction_id until chaining is re-enabled safely.
-      if (liveSearchEnabled) body.tools = [{ type: "google_search", search_types: ["web_search"] }];
+      if (liveSearchEnabled) body.tools = [{ google_search: {} }];
 
-      const apiUrl = "https://generativelanguage.googleapis.com/v1beta/interactions";
-      const apiHeaders = {
-        "x-goog-api-key": googleApiKey,
-        "Content-Type": "application/json",
-      };
-      const fetchJson = async (url, options, timeoutMs, stage) => {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-        try {
-          const response = await fetch(url, { ...options, signal: controller.signal });
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok) {
-            const detail = data?.error?.message || data?.message || ("HTTP " + response.status);
-            throw new Error("Gemini API while " + stage + ": " + detail);
-          }
-          return data;
-        } catch (err) {
-          if (err && err.name === "AbortError") {
-            throw new Error("Gemini connection timed out while " + stage + ".");
-          }
-          if (err instanceof TypeError && /fetch/i.test(err.message)) {
-            throw new Error("Gemini network error while " + stage + ": " + err.message);
-          }
-          throw err;
-        } finally {
-          clearTimeout(timeoutId);
-        }
-      };
-
-      let interaction;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 120000);
       try {
-        interaction = await fetchJson(apiUrl, {
-          method: "POST",
-          headers: apiHeaders,
-          body: JSON.stringify(body)
-        }, 45000, "creating the interaction");
-      } catch (err) {
-        const detail = String(err && err.message || err).toLowerCase();
-        if (body.previous_interaction_id && (
-          detail.includes("previousinteractionid") ||
-          detail.includes("previous_interaction_id") ||
-          (detail.includes("incomplete") && detail.includes("interaction"))
-        )) {
-          previousInteractionId = "";
-          localStorage.removeItem("bemo_argon_previous_interaction");
-          delete body.previous_interaction_id;
-          interaction = await fetchJson(apiUrl, {
+        const model = encodeURIComponent(gemmaModel || "gemini-3.8-flash");
+        const response = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+          {
             method: "POST",
-            headers: apiHeaders,
-            body: JSON.stringify(body)
-          }, 45000, "retrying without the stale conversation link");
-        } else {
-          throw err;
+            headers: {
+              "x-goog-api-key": googleApiKey,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body),
+            signal: controller.signal
+          }
+        );
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const detail = data?.error?.message || data?.message || ("HTTP " + response.status);
+          throw new Error("Gemini GenerateContent API: " + detail);
         }
-      }
-
-      if (!interaction.id) {
-        throw new Error("Gemini did not return an interaction ID for background execution.");
-      }
-
-      let result = interaction;
-      let status = result.status || "in_progress";
-      const startedAt = Date.now();
-      const maxWaitMs = 10 * 60 * 1000;
-
-      while (status === "in_progress") {
-        if (Date.now() - startedAt >= maxWaitMs) {
-          throw new Error("Gemini is still processing after 10 minutes. Your request may still be running; try again later.");
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const outputText = parts
+          .filter(part => typeof part.text === "string" && !part.thought)
+          .map(part => part.text)
+          .join("\n")
+          .trim();
+        if (!outputText) {
+          const reason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason;
+          throw new Error("Gemini returned no text" + (reason ? " (" + reason + ")" : "."));
         }
-        await new Promise(resolve => setTimeout(resolve, 5000));
-        result = await fetchJson(apiUrl + "/" + encodeURIComponent(interaction.id), {
-          method: "GET",
-          headers: { "x-goog-api-key": googleApiKey }
-        }, 30000, "checking the background interaction");
-        status = result.status || "in_progress";
+        return outputText;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error("Gemini GenerateContent request timed out after 120 seconds.");
+        }
+        if (err instanceof TypeError && /fetch/i.test(err.message)) {
+          throw new Error("Gemini network error: " + err.message);
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
       }
-
-      if (status === "failed" || status === "cancelled") {
-        previousInteractionId = "";
-        localStorage.removeItem("bemo_argon_previous_interaction");
-        const errors = Array.isArray(result.errors)
-          ? result.errors.map(item => item.message || item.code || JSON.stringify(item)).join("; ")
-          : "";
-        throw new Error("Gemini background task " + status + (errors ? ": " + errors : "."));
-      }
-      if (status === "requires_action") {
-        throw new Error("Gemini is waiting for an action that Bemo cannot complete yet.");
-      }
-      if (status !== "completed") {
-        throw new Error("Gemini returned an unexpected interaction status: " + status);
-      }
-
-      // Intentionally do not persist or chain interaction IDs in this hotfix.
-
-      const outputText = (result?.steps || [])
-        .filter(step => step.type === "model_output")
-        .flatMap(step => step.content || [])
-        .filter(part => part.type === "text" && part.text)
-        .map(part => part.text).join("\n").trim();
-      if (!outputText) throw new Error("Gemini completed the interaction but returned no text.");
-      return outputText;
     }
 
     // Image Generation via Google Gemini Interactions API (gemini-3.1-flash-image)
@@ -2451,7 +2404,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         try {
           const aiResponse = activeProvider === "groq"
             ? await fetchGroqReply(text || "What is in this image?", imageDataUrl)
-            : await fetchGoogleGeminiArgonReply(text || "What is in this image?", imageDataUrl);
+            : await fetchGoogleGeminiGenerateContentReply(text || "What is in this image?", imageDataUrl);
           showTyping(false);
           let outputCheck = { allowed: !detectsTosViolation(aiResponse) };
           try { if (cloudApiUrl) outputCheck = await moderateContent(aiResponse, "assistant"); }
