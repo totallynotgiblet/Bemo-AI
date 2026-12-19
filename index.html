@@ -1087,7 +1087,7 @@
     <!-- Bottom Text Bar -->
     <footer class="input-bar">
       <input type="file" id="image-input" accept="image/*,.pdf,.docx,.txt,.md,.csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,text/csv" hidden />
-      <button class="attach-btn" id="attach-btn" type="button" aria-label="Attach image" title="Attach reference image">＋</button>
+      <button class="attach-btn" id="attach-btn" type="button" aria-label="Attach image or document" title="Attach image or document">＋</button>
       <button class="new-chat-btn" id="new-chat-btn" type="button">＋ New chat</button>
       <textarea
         rows="1"
@@ -2558,6 +2558,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       }
       selectedDocumentText = "";
       selectedDocumentName = "";
+      imagePreviewThumb.style.display = "";
       if (file.size > 10 * 1024 * 1024) {
         appendMessage("That image is over 10 MB. Please choose a smaller image.", false, "simulated");
         imageInput.value = "";
