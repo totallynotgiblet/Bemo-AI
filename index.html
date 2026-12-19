@@ -765,6 +765,8 @@
       background: rgba(255, 255, 255, 0.08);
     }
 
+    .voice-input-btn.listening { border-color:#ef4444; color:#ef4444; background:rgba(239,68,68,.12); animation:bemoMicPulse 1.2s ease-in-out infinite; }
+    @keyframes bemoMicPulse { 50% { box-shadow:0 0 0 5px rgba(239,68,68,.12); } }
     .send-btn {
       width: 44px;
       height: 44px;
@@ -1084,7 +1086,7 @@
 
     <!-- Bottom Text Bar -->
     <footer class="input-bar">
-      <input type="file" id="image-input" accept="image/*" hidden />
+      <input type="file" id="image-input" accept="image/*,.pdf,.docx,.txt,.md,.csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,text/csv" hidden />
       <button class="attach-btn" id="attach-btn" type="button" aria-label="Attach image" title="Attach reference image">＋</button>
       <button class="new-chat-btn" id="new-chat-btn" type="button">＋ New chat</button>
       <textarea
@@ -1095,6 +1097,7 @@
         autocomplete="off"
         autocapitalize="sentences"
       ></textarea>
+      <button class="attach-btn voice-input-btn" id="voice-input-btn" type="button" aria-label="Start voice input" title="Voice input">🎤</button>
       <button class="send-btn" id="send-btn" aria-label="Send Message" title="Send (Enter)">
         <svg viewBox="0 0 24 24">
           <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
@@ -1255,6 +1258,7 @@
     const typingRow = document.getElementById("typing-row");
     const typingLabel = document.getElementById("typing-label");
     const imageInput = document.getElementById("image-input");
+    const voiceInputBtn = document.getElementById("voice-input-btn");
     const attachBtn = document.getElementById("attach-btn");
     const imagePreview = document.getElementById("image-preview");
     const imagePreviewThumb = document.getElementById("image-preview-thumb");
@@ -1297,6 +1301,10 @@
 
     let selectedImageDataUrl = "";
     let selectedImageName = "";
+    let selectedDocumentText = "";
+    let selectedDocumentName = "";
+    let speechRecognition = null;
+    let speechIsListening = false;
     let generationMode = "chat"; // "chat" | "image" | "video"
     let conversationLocked = false;
 
@@ -1782,7 +1790,7 @@ html: `<p><strong>🚀 v0.3.4.6 Beta 9 — Gemini GenerateContent</strong></p>
     }
 
     // badgeMode: "real-ai" | "free-tier" | "simulated" (or boolean for backward compatibility)
-    function appendMessage(text, isUser, badgeMode = "simulated", persist = true, media = null) {
+    function appendMessage(text, isUser, badgeMode = "simulated", persist = true, media = null, historyText = null) {
       if (welcomeHero) welcomeHero.style.display = "none";
 
       const resolvedBadge = badgeMode === true ? "real-ai" : (badgeMode === false ? "simulated" : badgeMode);
@@ -1897,7 +1905,7 @@ html: `<p><strong>🚀 v0.3.4.6 Beta 9 — Gemini GenerateContent</strong></p>
 
       const storedText = media
         ? `${text}\n[Generated ${media.type} shown in previous session]`
-        : String(text);
+        : (historyText !== null ? String(historyText) : String(text));
       savedMessages.push({ text: storedText, isUser: !!isUser, badgeMode: resolvedBadge });
       if (persist) {
         // Cloud is the source of truth. Never persist message bodies in LocalStorage.
@@ -2334,14 +2342,19 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
     async function handleSend() {
       const text = userInput.value.trim();
       const imageDataUrl = selectedImageDataUrl;
+      const documentText = selectedDocumentText;
+      const documentName = selectedDocumentName;
       const currentMode = generationMode;
-      if (!text && !imageDataUrl) return;
+      if (!text && !imageDataUrl && !documentText) return;
+      const providerPrompt = documentText
+        ? (text || "Please read and summarize the attached document.") + "\n\n[Attached document: " + documentName + "]\n" + documentText
+        : text;
       if (conversationLocked) return;
 
       let userModeration;
-      try { userModeration = await moderateContent(text || selectedImageName, "user"); }
+      try { userModeration = await moderateContent(text || selectedImageName || documentName, "user"); }
       catch (err) { showCloudNotice("Safety check unavailable. Message was not sent. " + err.message); return; }
-      if (!userModeration.allowed || detectsTosViolation(text) || detectsTosViolation(selectedImageName)) {
+      if (!userModeration.allowed || detectsTosViolation(text) || detectsTosViolation(selectedImageName) || detectsTosViolation(documentName)) {
         userInput.value = "";
         autoResizeInput();
         appendMessage(text || "Attachment blocked by Bemo safety checks.", true);
@@ -2353,14 +2366,22 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       userInput.value = "";
       autoResizeInput();
       appendMessage(
-        modePrefix + (text || "What is in this image?") + (imageDataUrl ? "\n📷 Reference attached: " + selectedImageName : ""),
-        true
+        modePrefix + (text || (documentText ? "Please analyze the attached document." : "What is in this image?")) + (imageDataUrl ? "\n📷 Reference attached: " + selectedImageName : "") + (documentText ? "\n📄 Document attached: " + documentName : ""),
+        true,
+        "simulated",
+        true,
+        null,
+        providerPrompt + (imageDataUrl ? "\n[Reference image attached: " + selectedImageName + "]" : "")
       );
       selectedImageDataUrl = "";
       selectedImageName = "";
+      selectedDocumentText = "";
+      selectedDocumentName = "";
       imageInput.value = "";
       imagePreview.style.display = "none";
       imagePreviewThumb.removeAttribute("src");
+      imagePreviewThumb.style.display = "";
+      imagePreviewName.textContent = "Image attached";
 
       // 1. IMAGE GENERATION ROUTE (Google Paid Key OR Free No-Key Engine)
       if (currentMode === "image") {
@@ -2442,8 +2463,8 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       if (activeProvider === "groq" || activeProvider === "google") {
         try {
           const aiResponse = activeProvider === "groq"
-            ? await fetchGroqReply(text || "What is in this image?", imageDataUrl)
-            : await fetchGoogleGeminiGenerateContentReply(text || "What is in this image?", imageDataUrl);
+            ? await fetchGroqReply(providerPrompt || "What is in this image?", imageDataUrl)
+            : await fetchGoogleGeminiGenerateContentReply(providerPrompt || "What is in this image?", imageDataUrl);
           showTyping(false);
           let outputCheck = { allowed: !detectsTosViolation(aiResponse) };
           try { if (cloudApiUrl) outputCheck = await moderateContent(aiResponse, "assistant"); }
@@ -2468,15 +2489,75 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       }
     }
 
+    async function loadDocumentLibrary(url, globalName) {
+      if (window[globalName]) return window[globalName];
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = url;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Could not load the document reader. Check your internet connection and try again."));
+        document.head.appendChild(script);
+      });
+      if (!window[globalName]) throw new Error("The document reader did not initialize.");
+      return window[globalName];
+    }
+
+    async function extractDocumentText(file) {
+      const lowerName = file.name.toLowerCase();
+      if (file.size > 8 * 1024 * 1024) throw new Error("Documents must be 8 MB or smaller.");
+      let extracted = "";
+      if (/\.(txt|md|csv)$/i.test(lowerName) || file.type.startsWith("text/")) {
+        extracted = await file.text();
+      } else if (lowerName.endsWith(".pdf") || file.type === "application/pdf") {
+        const pdfjs = await loadDocumentLibrary("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "pdfjsLib");
+        pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+        const pageTexts = [];
+        for (let pageNo = 1; pageNo <= Math.min(pdf.numPages, 80); pageNo++) {
+          const page = await pdf.getPage(pageNo);
+          const content = await page.getTextContent();
+          pageTexts.push(content.items.map(item => item.str || "").join(" "));
+        }
+        extracted = pageTexts.join("\n");
+        if (pdf.numPages > 80) extracted += "\n[Only the first 80 pages were extracted.]";
+      } else if (lowerName.endsWith(".docx") || file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+        const mammoth = await loadDocumentLibrary("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js", "mammoth");
+        const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+        extracted = result.value || "";
+      } else {
+        throw new Error("Supported documents: PDF, DOCX, TXT, Markdown and CSV.");
+      }
+      extracted = String(extracted).replace(/\u0000/g, "").trim();
+      if (!extracted) throw new Error("No readable text was found. Scanned PDFs and image-only documents are not supported yet.");
+      if (extracted.length > 40000) extracted = extracted.slice(0, 40000) + "\n[Document text truncated at 40,000 characters.]";
+      return extracted;
+    }
+
     attachBtn.addEventListener("click", () => imageInput.click());
-    imageInput.addEventListener("change", () => {
+    imageInput.addEventListener("change", async () => {
       const file = imageInput.files && imageInput.files[0];
       if (!file) return;
       if (!file.type.startsWith("image/")) {
-        appendMessage("Please choose an image file.", false, "simulated");
-        imageInput.value = "";
+        try {
+          imagePreviewThumb.style.display = "none";
+          imagePreviewName.textContent = "Reading " + file.name + "…";
+          imagePreview.style.display = "flex";
+          selectedDocumentText = await extractDocumentText(file);
+          selectedDocumentName = file.name;
+          selectedImageDataUrl = "";
+          selectedImageName = "";
+          imagePreviewName.textContent = "📄 " + file.name + " · ready to attach";
+        } catch (err) {
+          selectedDocumentText = "";
+          selectedDocumentName = "";
+          imagePreview.style.display = "none";
+          appendMessage("Document import failed: " + err.message, false, "simulated");
+          imageInput.value = "";
+        }
         return;
       }
+      selectedDocumentText = "";
+      selectedDocumentName = "";
       if (file.size > 10 * 1024 * 1024) {
         appendMessage("That image is over 10 MB. Please choose a smaller image.", false, "simulated");
         imageInput.value = "";
@@ -2501,10 +2582,62 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
     removeImageBtn.addEventListener("click", () => {
       selectedImageDataUrl = "";
       selectedImageName = "";
+      selectedDocumentText = "";
+      selectedDocumentName = "";
       imageInput.value = "";
       imagePreview.style.display = "none";
       imagePreviewThumb.removeAttribute("src");
+      imagePreviewThumb.style.display = "";
+      imagePreviewName.textContent = "Image attached";
     });
+
+    if (voiceInputBtn) {
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognitionAPI) {
+        voiceInputBtn.title = "Voice input is not supported in this browser";
+      } else {
+        speechRecognition = new SpeechRecognitionAPI();
+        speechRecognition.continuous = false;
+        speechRecognition.interimResults = true;
+        speechRecognition.lang = navigator.language || "en-US";
+        speechRecognition.onresult = (event) => {
+          let finalTranscript = "";
+          let interimTranscript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += transcript;
+            else interimTranscript += transcript;
+          }
+          if (finalTranscript) {
+            userInput.value += (userInput.value.trim() ? " " : "") + finalTranscript.trim();
+            autoResizeInput();
+          }
+          voiceInputBtn.title = interimTranscript ? "Listening: " + interimTranscript : "Voice input";
+        };
+        speechRecognition.onerror = (event) => {
+          const message = event.error === "not-allowed" ? "Microphone permission was denied. Allow microphone access in your browser settings." : "Voice input error: " + event.error;
+          appendMessage(message, false, "simulated");
+        };
+        speechRecognition.onend = () => {
+          speechIsListening = false;
+          voiceInputBtn.classList.remove("listening");
+          voiceInputBtn.setAttribute("aria-label", "Start voice input");
+          voiceInputBtn.title = "Voice input";
+        };
+        voiceInputBtn.addEventListener("click", () => {
+          if (speechIsListening) { speechRecognition.stop(); return; }
+          try {
+            speechRecognition.start();
+            speechIsListening = true;
+            voiceInputBtn.classList.add("listening");
+            voiceInputBtn.setAttribute("aria-label", "Stop voice input");
+            voiceInputBtn.title = "Listening… tap to stop";
+          } catch (err) {
+            appendMessage("Voice input couldn't start. Please try again.", false, "simulated");
+          }
+        });
+      }
+    }
 
     sendBtn.addEventListener("click", handleSend);
 
