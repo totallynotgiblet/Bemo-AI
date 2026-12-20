@@ -2678,6 +2678,10 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
     }
 
     function clearAttachmentPreview() {
+      selectedImageDataUrl = "";
+      selectedImageName = "";
+      selectedDocumentText = "";
+      selectedDocumentName = "";
       imagePreview.style.display = "none";
       imagePreviewThumb.removeAttribute("src");
       imagePreviewThumb.style.display = "";
@@ -2691,6 +2695,11 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       const file = imageInput.files && imageInput.files[0];
       if (!file) return;
 
+      // Replace any previous selection so only the visible attachment can be sent.
+      selectedImageDataUrl = "";
+      selectedImageName = "";
+      selectedDocumentText = "";
+      selectedDocumentName = "";
       imagePreviewName.textContent = file.name;
       imagePreviewSize.textContent = formatAttachmentSize(file.size);
       imagePreview.style.display = "flex";
