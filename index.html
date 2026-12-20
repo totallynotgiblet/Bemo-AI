@@ -528,6 +528,47 @@
       }
     }
 
+    .smart-link-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: min(100%, 340px);
+      margin: 5px 3px;
+      padding: 9px 13px;
+      vertical-align: middle;
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      background: var(--bg-surface-elevated);
+      color: var(--text-main);
+      text-decoration: none;
+      line-height: 1.25;
+      transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+    .smart-link-card:hover, .smart-link-card:focus-visible {
+      border-color: var(--accent-cyan);
+      background: var(--bg-surface);
+      outline: none;
+      transform: translateY(-1px);
+    }
+    .smart-link-icon {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      border-radius: 10px;
+      background: rgba(128, 150, 175, .15);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .smart-link-copy { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+    .smart-link-title { font-size: .84rem; font-weight: 700; }
+    .smart-link-domain { color: var(--text-muted); font-size: .72rem; overflow-wrap: anywhere; }
+    .smart-link-arrow { margin-left: auto; color: var(--text-muted); font-size: .9rem; }
+    body[data-theme="light"] .smart-link-card { background: #f8fafc; }
+    @media (prefers-reduced-motion: reduce) { .smart-link-card { transition: none; } }
+
     .bubble strong { font-weight: 750; color: #ffffff; }
     .bubble em { font-style: italic; }
     .bubble code {
@@ -1728,6 +1769,77 @@ html: `<p><strong>📎 v0.3.4.7 Beta 2 — Attachment Preview Improvements</stro
     }
 
 
+    function enhanceSmartLinks(root) {
+      if (!root) return;
+      const urlPattern = /(?:https?:\/\/)?(?:www\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?::\d+)?(?:\/[^\s<]*)?/gi;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !urlPattern.test(node.nodeValue)) { urlPattern.lastIndex = 0; return NodeFilter.FILTER_REJECT; }
+          urlPattern.lastIndex = 0;
+          const parent = node.parentElement;
+          return parent && parent.closest("a, code, pre, script, style") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(node => {
+        const value = node.nodeValue;
+        const fragment = document.createDocumentFragment();
+        let last = 0;
+        urlPattern.lastIndex = 0;
+        let match;
+        while ((match = urlPattern.exec(value))) {
+          let raw = match[0];
+          let clean = raw.replace(/[),.!?;:]+$/, "");
+          const trailing = raw.slice(clean.length);
+          if (!clean) continue;
+          fragment.appendChild(document.createTextNode(value.slice(last, match.index)));
+          const href = /^https?:\/\//i.test(clean) ? clean : "https://" + clean;
+          let parsed;
+          try { parsed = new URL(href); } catch (_) { fragment.appendChild(document.createTextNode(raw)); last = match.index + raw.length; continue; }
+          if (!["http:", "https:"].includes(parsed.protocol)) { fragment.appendChild(document.createTextNode(raw)); last = match.index + raw.length; continue; }
+          const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+          const brands = [
+            { test: /(^|\.)youtube\.com$|(^|\.)youtu\.be$/, name: "YouTube", icon: "▶" },
+            { test: /(^|\.)github\.com$/, name: "GitHub", icon: "⌘" },
+            { test: /(^|\.)google\.com$/, name: "Google", icon: "G" },
+            { test: /(^|\.)instagram\.com$/, name: "Instagram", icon: "◎" },
+            { test: /(^|\.)tiktok\.com$/, name: "TikTok", icon: "♪" },
+            { test: /(^|\.)wikipedia\.org$/, name: "Wikipedia", icon: "W" },
+            { test: /(^|\.)reddit\.com$/, name: "Reddit", icon: "r" }
+          ];
+          const brand = brands.find(item => item.test.test(host));
+          const card = document.createElement("a");
+          card.className = "smart-link-card";
+          card.href = parsed.href;
+          card.target = "_blank";
+          card.rel = "noopener noreferrer";
+          card.setAttribute("aria-label", "Open " + (brand ? brand.name : host) + " in a new tab");
+          const icon = document.createElement("span");
+          icon.className = "smart-link-icon";
+          icon.textContent = brand ? brand.icon : host.charAt(0).toUpperCase();
+          const copy = document.createElement("span");
+          copy.className = "smart-link-copy";
+          const title = document.createElement("span");
+          title.className = "smart-link-title";
+          title.textContent = brand ? brand.name : host;
+          const domain = document.createElement("span");
+          domain.className = "smart-link-domain";
+          domain.textContent = host;
+          copy.append(title, domain);
+          const arrow = document.createElement("span");
+          arrow.className = "smart-link-arrow";
+          arrow.textContent = "↗";
+          card.append(icon, copy, arrow);
+          fragment.appendChild(card);
+          if (trailing) fragment.appendChild(document.createTextNode(trailing));
+          last = match.index + raw.length;
+        }
+        fragment.appendChild(document.createTextNode(value.slice(last)));
+        node.parentNode.replaceChild(fragment, node);
+      });
+    }
+
     const themeSelect = document.getElementById("theme-select");
     const themeHueSlider = document.getElementById("theme-hue-slider");
     const themeHueValue = document.getElementById("theme-hue-value");
@@ -1924,6 +2036,7 @@ html: `<p><strong>📎 v0.3.4.7 Beta 2 — Attachment Preview Improvements</stro
       const bubble = document.createElement("div");
       bubble.className = "bubble";
       bubble.innerHTML = renderMarkdownSafe(text);
+      enhanceSmartLinks(bubble);
 
       // Render generated image or video if present
       if (media && media.url) {
