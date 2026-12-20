@@ -93,9 +93,68 @@
     }
     body[data-theme="forest"] { --bg-dark:#0b1913; --bg-surface:#11271d; --bg-surface-elevated:#193629; --bubble-bot:#193629; --bubble-user:#15803d; --accent-cyan:#4ade80; --accent-blue:#16a34a; --border-subtle:#28543a; }
     body[data-theme="rose"] { --bg-dark:#1b1018; --bg-surface:#2b1826; --bg-surface-elevated:#3b2134; --bubble-bot:#382033; --bubble-user:#db2777; --accent-cyan:#f9a8d4; --accent-blue:#be185d; --border-subtle:#63334f; }
-    body[data-theme="graphite"] { --bg-dark:#111315; --bg-surface:#1b1f23; --bg-surface-elevated:#292f35; --bubble-bot:#252b31; --bubble-user:#64748b; --accent-cyan:#cbd5e1; --accent-blue:#475569; --border-subtle:#3a424b; }
+    /* Graphite: neutral, low-glare palette with its own readable text hierarchy. */
+    body[data-theme="graphite"] {
+      --bg-dark: #121416;
+      --bg-surface: #1a1d20;
+      --bg-surface-elevated: #24292e;
+      --bubble-bot: #22272c;
+      --bubble-user: #525d69;
+      --accent-cyan: #b8c1ca;
+      --accent-blue: #65717d;
+      --text-main: #e2e6ea;
+      --text-muted: #b0b8c1;
+      --text-hint: #89939e;
+      --border-subtle: #343b43;
+    }
+    /* Keep fixed white/blue decorative text from fighting the Graphite palette. */
+    body[data-theme="graphite"] .brand-info h1,
+    body[data-theme="graphite"] .welcome-hero h2,
+    body[data-theme="graphite"] .bubble strong,
+    body[data-theme="graphite"] .bubble h2,
+    body[data-theme="graphite"] .bubble h3,
+    body[data-theme="graphite"] .bubble h4,
+    body[data-theme="graphite"] .hero-pill.pill-topic .pill-label {
+      color: var(--text-main);
+    }
+    body[data-theme="graphite"] .hero-pill {
+      background: #24292e;
+      border-color: #59636e;
+      box-shadow: none;
+    }
+    body[data-theme="graphite"] .hero-pill.pill-image .pill-label,
+    body[data-theme="graphite"] .hero-pill.pill-video .pill-label {
+      color: #c4ccd4;
+    }
+    body[data-theme="graphite"] .hero-pill:hover,
+    body[data-theme="graphite"] .hero-pill:focus-visible {
+      background: #2b3137;
+      border-color: #aab4be;
+      box-shadow: none;
+    }
+    body[data-theme="graphite"] .settings-btn:hover,
+    body[data-theme="graphite"] .settings-btn:focus-visible,
+    body[data-theme="graphite"] .chat-input:focus {
+      color: #e2e6ea;
+      border-color: #89939e;
+      box-shadow: 0 0 0 2px rgba(184, 193, 202, 0.12);
+    }
+    body[data-theme="graphite"] .message-row.user .bubble {
+      color: #f4f6f8;
+      box-shadow: none;
+    }
+    body[data-theme="graphite"] .tts-btn,
+    body[data-theme="graphite"] .download-media-btn {
+      color: #c4ccd4;
+      border-color: rgba(184, 193, 202, 0.28);
+      background: rgba(184, 193, 202, 0.08);
+    }
+    body[data-theme="graphite"] .tts-btn:hover,
+    body[data-theme="graphite"] .download-media-btn:hover {
+      background: rgba(184, 193, 202, 0.14);
+    }
     body[data-theme="light"] { --bg-dark:#edf2f7; --bg-surface:#ffffff; --bg-surface-elevated:#e2e8f0; --bubble-bot:#ffffff; --bubble-user:#2563eb; --accent-cyan:#0369a1; --accent-blue:#1d4ed8; --text-main:#172033; --text-muted:#526176; --text-hint:#64748b; --border-subtle:#cbd5e1; }
-    body[data-custom-hue] { --accent-cyan:hsl(var(--custom-hue),88%,62%); --accent-blue:hsl(var(--custom-hue),88%,48%); --bubble-user:hsl(var(--custom-hue),88%,48%); }
+    body[data-custom-hue]:not([data-theme="graphite"]) { --accent-cyan:hsl(var(--custom-hue),88%,62%); --accent-blue:hsl(var(--custom-hue),88%,48%); --bubble-user:hsl(var(--custom-hue),88%,48%); }
     .theme-color-control { display:flex; align-items:center; gap:12px; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:12px; background:var(--bg-surface-elevated); }
     .theme-color-control input[type="range"] { flex:1; min-width:0; accent-color:var(--accent-cyan); }
     .theme-color-swatch { width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,.7); background:hsl(var(--custom-hue,190),88%,55%); flex-shrink:0; }
