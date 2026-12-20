@@ -785,38 +785,73 @@
 
     .image-preview {
       display: none;
-      padding: 8px 14px;
+      padding: 10px 14px;
       background: var(--bg-surface);
       border-top: 1px solid var(--border-subtle);
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       color: var(--text-muted);
       font-size: 0.85rem;
     }
 
     @media (min-width: 768px) {
-      .image-preview {
-        padding: 8px 20px;
-      }
+      .image-preview { padding: 10px 20px; }
     }
 
-    .image-preview img {
-      width: 42px;
-      height: 42px;
+    .image-preview img,
+    .image-preview-icon {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border-subtle);
+    }
+
+    .image-preview-icon {
+      display: grid;
+      place-items: center;
+      background: var(--bg-surface-elevated);
+      font-size: 1.35rem;
+    }
+
+    .image-preview-meta {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .image-preview-name {
+      color: var(--text-main);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+    }
+
+    .image-preview-size {
+      color: var(--text-muted);
+      font-size: 0.75rem;
     }
 
     .image-preview button {
       margin-left: auto;
+      flex: 0 0 auto;
       border: 0;
       background: transparent;
       color: var(--text-muted);
-      font-size: 1.25rem;
-      padding: 4px 8px;
+      font-size: 1.35rem;
+      padding: 6px 9px;
       cursor: pointer;
-      border-radius: 6px;
+      border-radius: 8px;
+    }
+
+    .image-preview button:hover,
+    .image-preview button:focus-visible {
+      color: var(--text-main);
+      background: var(--bg-surface-elevated);
+      outline: 2px solid var(--border-subtle);
     }
 
     .image-preview button:hover {
@@ -1136,11 +1171,15 @@
       <button type="button" id="reset-mode-btn">Back to Chat ×</button>
     </div>
 
-    <!-- Selected image preview -->
-    <div class="image-preview" id="image-preview">
+    <!-- Selected attachment preview -->
+    <div class="image-preview" id="image-preview" aria-live="polite">
       <img id="image-preview-thumb" alt="Selected image preview" />
-      <span id="image-preview-name">Image attached</span>
-      <button type="button" id="remove-image-btn" aria-label="Remove image">×</button>
+      <span class="image-preview-icon" id="image-preview-icon" aria-hidden="true" style="display:none">📎</span>
+      <div class="image-preview-meta">
+        <span class="image-preview-name" id="image-preview-name">Attachment</span>
+        <span class="image-preview-size" id="image-preview-size"></span>
+      </div>
+      <button type="button" id="remove-image-btn" aria-label="Remove attachment" title="Remove attachment">×</button>
     </div>
 
     <!-- Bottom Text Bar -->
@@ -1322,6 +1361,8 @@
     const imagePreview = document.getElementById("image-preview");
     const imagePreviewThumb = document.getElementById("image-preview-thumb");
     const imagePreviewName = document.getElementById("image-preview-name");
+    const imagePreviewSize = document.getElementById("image-preview-size");
+    const imagePreviewIcon = document.getElementById("image-preview-icon");
     const removeImageBtn = document.getElementById("remove-image-btn");
     const modeBanner = document.getElementById("mode-banner");
     const modeBannerText = document.getElementById("mode-banner-text");
@@ -1656,8 +1697,7 @@ html: `<p><strong>🧠 v0.3.4.7 Beta 1 — Better Fact-Checking &amp; Correction
       selectedImageDataUrl = "";
       selectedImageName = "";
       imageInput.value = "";
-      imagePreview.style.display = "none";
-      imagePreviewThumb.removeAttribute("src");
+      clearAttachmentPreview();
       userInput.value = "";
       autoResizeInput();
       if (welcomeHero) welcomeHero.style.display = "flex";
@@ -2463,10 +2503,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       selectedDocumentText = "";
       selectedDocumentName = "";
       imageInput.value = "";
-      imagePreview.style.display = "none";
-      imagePreviewThumb.removeAttribute("src");
-      imagePreviewThumb.style.display = "";
-      imagePreviewName.textContent = "Image attached";
+      clearAttachmentPreview();
 
       // 1. IMAGE GENERATION ROUTE (Google Paid Key OR Free No-Key Engine)
       if (currentMode === "image") {
@@ -2618,37 +2655,78 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       return extracted;
     }
 
+    function formatAttachmentSize(bytes) {
+      if (!Number.isFinite(bytes) || bytes < 0) return "";
+      if (bytes < 1024) return bytes + " B";
+      const units = ["KB", "MB", "GB"];
+      let size = bytes / 1024;
+      let unit = 0;
+      while (size >= 1024 && unit < units.length - 1) {
+        size /= 1024;
+        unit++;
+      }
+      return size.toFixed(size >= 10 ? 1 : 2) + " " + units[unit];
+    }
+
+    function attachmentIcon(file) {
+      const extension = (file.name.split(".").pop() || "").toLowerCase();
+      if (extension === "pdf") return "📕";
+      if (extension === "doc" || extension === "docx") return "📘";
+      if (extension === "csv" || extension === "xls" || extension === "xlsx") return "📊";
+      if (extension === "md" || extension === "txt") return "📄";
+      return "📎";
+    }
+
+    function clearAttachmentPreview() {
+      imagePreview.style.display = "none";
+      imagePreviewThumb.removeAttribute("src");
+      imagePreviewThumb.style.display = "";
+      imagePreviewIcon.style.display = "none";
+      imagePreviewSize.textContent = "";
+      imagePreviewName.textContent = "Attachment";
+    }
+
     attachBtn.addEventListener("click", () => imageInput.click());
     imageInput.addEventListener("change", async () => {
       const file = imageInput.files && imageInput.files[0];
       if (!file) return;
+
+      imagePreviewName.textContent = file.name;
+      imagePreviewSize.textContent = formatAttachmentSize(file.size);
+      imagePreview.style.display = "flex";
+
       if (!file.type.startsWith("image/")) {
+        imagePreviewThumb.style.display = "none";
+        imagePreviewIcon.textContent = attachmentIcon(file);
+        imagePreviewIcon.style.display = "grid";
         try {
-          imagePreviewThumb.style.display = "none";
-          imagePreviewName.textContent = "Reading " + file.name + "…";
-          imagePreview.style.display = "flex";
+          imagePreviewName.textContent = file.name + " · Reading…";
           selectedDocumentText = await extractDocumentText(file);
           selectedDocumentName = file.name;
           selectedImageDataUrl = "";
           selectedImageName = "";
-          imagePreviewName.textContent = "📄 " + file.name + " · ready to attach";
+          imagePreviewName.textContent = file.name;
         } catch (err) {
           selectedDocumentText = "";
           selectedDocumentName = "";
-          imagePreview.style.display = "none";
+          clearAttachmentPreview();
           appendMessage("Document import failed: " + err.message, false, "simulated");
           imageInput.value = "";
         }
         return;
       }
+
       selectedDocumentText = "";
       selectedDocumentName = "";
       imagePreviewThumb.style.display = "";
+      imagePreviewIcon.style.display = "none";
       if (file.size > 10 * 1024 * 1024) {
+        clearAttachmentPreview();
         appendMessage("That image is over 10 MB. Please choose a smaller image.", false, "simulated");
         imageInput.value = "";
         return;
       }
+
       const reader = new FileReader();
       reader.onload = () => {
         selectedImageDataUrl = String(reader.result || "");
@@ -2656,13 +2734,17 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         imagePreviewThumb.onload = () => { imagePreview.style.display = "flex"; };
         imagePreviewThumb.onerror = () => {
           imagePreview.style.display = "flex";
-          imagePreviewName.textContent = file.name + " (preview unavailable)";
+          imagePreviewName.textContent = file.name + " · Preview unavailable";
         };
         imagePreviewThumb.src = selectedImageDataUrl;
         imagePreviewName.textContent = file.name;
         imagePreview.style.display = "flex";
       };
-      reader.onerror = () => appendMessage("I couldn't read that image. Try choosing it again.", false, "simulated");
+      reader.onerror = () => {
+        clearAttachmentPreview();
+        appendMessage("I couldn't read that image. Try choosing it again.", false, "simulated");
+        imageInput.value = "";
+      };
       reader.readAsDataURL(file);
     });
     removeImageBtn.addEventListener("click", () => {
@@ -2671,10 +2753,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       selectedDocumentText = "";
       selectedDocumentName = "";
       imageInput.value = "";
-      imagePreview.style.display = "none";
-      imagePreviewThumb.removeAttribute("src");
-      imagePreviewThumb.style.display = "";
-      imagePreviewName.textContent = "Image attached";
+      clearAttachmentPreview();
     });
 
     if (voiceInputBtn) {
