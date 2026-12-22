@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0d1b2a" />
   <link rel="manifest" href="/manifest.json" />
-  <title>Bemo AI v0.3.4.7 Beta 2</title>
+  <title>Bemo AI v0.3.4.7 Beta 4</title>
 
   <style>
     /* ============================================================
@@ -1142,7 +1142,7 @@
         </div>
         <div class="brand-info">
           <h1>Bemo AI</h1>
-          <span class="mode-tag" id="status-indicator">⚡ v0.3.4.7 Beta 2 · Local Demo</span>
+          <span class="mode-tag" id="status-indicator">⚡ v0.3.4.7 Beta 4 · Local Demo</span>
         </div>
       </div>
       <div class="header-actions">
@@ -1478,8 +1478,8 @@
     function updateStatusIndicator() {
       const labels = {
         demo: "⚡ v0.3.4.7 Beta 2 · Local Demo",
-        groq: "⚡ v0.3.4.7 Beta 2 · Live Groq",
-        google: "⚡ v0.3.4.7 Beta 2 · Gemini 3.8 Flash"
+        groq: "⚡ v0.3.4.7 Beta 4 · Live Groq",
+        google: "⚡ v0.3.4.7 Beta 4 · Gemini 3.8 Flash"
       };
       statusIndicator.textContent = labels[activeProvider] || labels.demo;
       statusIndicator.style.color = activeProvider === "demo" ? "var(--text-muted)" : "#00e5ff";
@@ -1600,12 +1600,27 @@
       },
       credits: {
         title: "Credits",
-        html: `<p><strong>Bemo AI</strong></p><p>Created by <strong>Giblet Studios</strong>.</p><p>Development collaboration: <strong>Giblet</strong>.</p><p>AI-assisted development: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.7 Beta 2</strong></p><p>© 2026 Giblet Studios. All rights reserved.</p>`
+        html: `<p><strong>Bemo AI</strong></p><p>Created by <strong>Giblet Studios</strong>.</p><p>Development collaboration: <strong>Giblet</strong>.</p><p>AI-assisted development: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.7 Beta 4</strong></p><p>© 2026 Giblet Studios. All rights reserved.</p>`
       },
       changelog: {
-        title: "What's new — v0.3.4.7 Beta 2",
+        title: "What's new — v0.3.4.7 Beta 4",
 
-html: `<p><strong>📎 v0.3.4.7 Beta 2 — Attachment Preview Improvements</strong></p>
+html: `<p><strong>🔄 v0.3.4.7 Beta 4 — Offline Update Sync &amp; Background Notifications</strong></p>
+<ul>
+<li>Refresh the offline app cache whenever a newer app shell is successfully fetched while online.</li>
+<li>Check for Service Worker updates on launch and when the device reconnects.</li>
+<li>Keep the latest successfully cached app available when offline instead of falling back to an old build.</li>
+<li>Show a browser notification with Bemo's reply when a response arrives while the app is in the background (after notification permission is granted).</li>
+</ul>
+<hr>
+<p><strong>🔗 v0.3.4.7 Beta 3 — Smart Link Cards</strong></p>
+<ul>
+<li>Render detected website links as polished, clickable cards.</li>
+<li>Recognize popular destinations including YouTube, Google, TikTok, Wikipedia and Reddit.</li>
+<li>Show a site label, domain and open-link affordance while keeping links safe to open in a new tab.</li>
+</ul>
+<hr>
+<p><strong>📎 v0.3.4.7 Beta 2 — Attachment Preview Improvements</strong></p>`
 <ul>
 <li>Display attachment file names and formatted file sizes before sending.</li>
 <li>Show image thumbnails and document-type icons in the attachment preview.</li>
@@ -2573,6 +2588,43 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       };
     }
 
+    function requestBemoNotificationPermission() {
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "default" &&
+          !localStorage.getItem("bemo_notification_prompted")) {
+        localStorage.setItem("bemo_notification_prompted", "1");
+        try { Notification.requestPermission().catch(() => {}); } catch (_) {}
+      }
+    }
+
+    function notifyBemoResponse(message) {
+      if (!("Notification" in window) ||
+          Notification.permission !== "granted" ||
+          !document.hidden) return;
+
+      const plainText = String(message || "")
+        .replace(/[*_#>\[\]]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const body = plainText
+        ? (plainText.length > 180 ? plainText.slice(0, 177) + "…" : plainText)
+        : "Your response is ready.";
+
+      try {
+        const notification = new Notification("Bemo AI", {
+          body,
+          icon: "/icon-192.png",
+          tag: "bemo-ai-response"
+        });
+        notification.onclick = () => {
+          window.focus();
+          notification.close();
+        };
+      } catch (error) {
+        console.warn("Bemo background notification failed:", error);
+      }
+    }
+
     async function handleSend() {
       const text = userInput.value.trim();
       const imageDataUrl = selectedImageDataUrl;
@@ -2584,6 +2636,8 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         ? (text || "Please read and summarize the attached document.") + "\n\n[Attached document: " + documentName + "]\n" + documentText
         : text;
       if (conversationLocked) return;
+
+      requestBemoNotificationPermission();
 
       let userModeration;
       try { userModeration = await moderateContent(text || selectedImageName || documentName, "user"); }
@@ -2649,6 +2703,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
             filename: "bemo-generated.png",
             alt: text
           });
+          notifyBemoResponse(result.caption);
         } catch (err) {
           showTyping(false);
           appendMessage("Gemini image generation failed: " + (err?.message || "Unknown error"), false, "simulated");
@@ -2676,6 +2731,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
             url: result.url,
             filename: "bemo-generated.mp4"
           });
+          notifyBemoResponse(result.caption);
         } catch (err) {
           showTyping(false);
           appendMessage("Video generation failed: " + (err?.message || "Unknown error"), false, "simulated");
@@ -2701,7 +2757,10 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
           try { if (cloudApiUrl) outputCheck = await moderateContent(aiResponse, "assistant"); }
           catch (moderationError) { showCloudNotice("AI response safety check failed; response hidden."); lockConversation(); return; }
           if (!outputCheck.allowed || detectsTosViolation(aiResponse)) lockConversation();
-          else appendMessage(aiResponse, false, "real-ai");
+          else {
+            appendMessage(aiResponse, false, "real-ai");
+            notifyBemoResponse(aiResponse);
+          }
         } catch (err) {
           showTyping(false);
           const detail = err && err.message ? err.message : "Unknown error";
@@ -2715,6 +2774,7 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
             lockConversation();
           } else {
             appendMessage(demoReply, false, "simulated");
+            notifyBemoResponse(demoReply);
           }
         }, 400);
       }
@@ -2936,12 +2996,31 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
 </body>
   <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js")
-      .catch(error => console.error(
-        "Bemo Service Worker failed:", error
-      ));
+  let bemoRefreshingAfterUpdate = false;
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (bemoRefreshingAfterUpdate) return;
+    bemoRefreshingAfterUpdate = true;
+    window.location.reload();
   });
+
+  async function registerBemoServiceWorker() {
+    try {
+      const registration = await navigator.serviceWorker.register("/sw.js", {
+        updateViaCache: "none"
+      });
+      registration.update().catch(() => {});
+      window.addEventListener("online", () => {
+        registration.update().catch(error =>
+          console.warn("Bemo update check failed:", error)
+        );
+      });
+    } catch (error) {
+      console.error("Bemo Service Worker failed:", error);
+    }
+  }
+
+  window.addEventListener("load", registerBemoServiceWorker);
 }
   </script>
 </html>
