@@ -8,11 +8,15 @@ const APP_FILES = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(APP_FILES);
-    })
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    // Bypass the browser HTTP cache so installation captures the newest build.
+    await Promise.all(APP_FILES.map(async (path) => {
+      const response = await fetch(new Request(path, { cache: "reload" }));
+      if (!response.ok) throw new Error("Failed to cache " + path);
+      await cache.put(path, response);
+    }));
+  })());
   self.skipWaiting();
 });
 
@@ -42,8 +46,8 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       try {
-        // Network-first: a successful online visit refreshes the offline app shell.
-        const response = await fetch(request);
+        // Network-first: validate against the server and refresh the offline app shell.
+        const response = await fetch(request, { cache: "no-cache" });
         if (response && response.ok && response.type === "basic") {
           const cache = await caches.open(CACHE_NAME);
           await cache.put("/", response.clone());
