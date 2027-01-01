@@ -1852,6 +1852,7 @@ html: `<p><strong>🎉 New Year Update — January 1, 2027</strong></p>
       localStorage.setItem("bemo_cloud_conversation_id", conversationId);
       if (cloudApiUrl) cloudApi("/api/conversations", { method: "POST", body: JSON.stringify({ conversationId }) }).catch(() => {});
       setComposerLocked(false);
+      providerPromptConfirmed = false;
       setGenerationMode("chat");
       selectedImageDataUrl = "";
       selectedImageName = "";
@@ -2744,7 +2745,6 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         openProviderPicker();
         return;
       }
-      providerPromptConfirmed = false;
       const providerPrompt = documentText
         ? (text || "Please read and summarize the attached document.") + "\n\n[Attached document: " + documentName + "]\n" + documentText
         : text;
