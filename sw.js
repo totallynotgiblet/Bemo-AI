@@ -1,4 +1,4 @@
-const CACHE_NAME = "bemo-ai-v0.3.4.7-beta4";
+const CACHE_NAME = "bemo-ai-v0.3.4.7-new-year-update";
 
 const APP_FILES = [
   "/",
