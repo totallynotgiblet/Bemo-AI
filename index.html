@@ -1501,7 +1501,7 @@
     let googleApiKey = localStorage.getItem("bemo_google_key") || "";
     let activeProvider = localStorage.getItem("bemo_provider") || (googleApiKey ? "google" : "groq");
     let pendingProviderChoice = activeProvider;
-    let providerPromptConfirmed = false;
+    let providerPromptConfirmed = localStorage.getItem("bemo_provider_prompt_confirmed") === "true";
     let imageEngine = localStorage.getItem("bemo_image_engine") || "auto";
     let gemmaModel = localStorage.getItem("bemo_gemma_model") || "gemini-3.8-flash";
     // Beta 9 standardizes Gemini chat on GenerateContent and Gemini 3.8 Flash.
@@ -1680,6 +1680,7 @@
       syncProviderUi();
       providerPickerModal.style.display = "none";
       providerPromptConfirmed = true;
+      localStorage.setItem("bemo_provider_prompt_confirmed", "true");
       handleSend();
     });
 
@@ -2744,7 +2745,6 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
         openProviderPicker();
         return;
       }
-      providerPromptConfirmed = false;
       const providerPrompt = documentText
         ? (text || "Please read and summarize the attached document.") + "\n\n[Attached document: " + documentName + "]\n" + documentText
         : text;
