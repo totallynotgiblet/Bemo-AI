@@ -1002,6 +1002,21 @@
       border-color: var(--accent-cyan);
     }
 
+    .provider-choice-list { display: flex; flex-direction: column; gap: 9px; }
+    .provider-choice {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      width: 100%; padding: 13px 14px; border-radius: 12px;
+      border: 1px solid var(--border-subtle); background: var(--bg-surface-elevated);
+      color: var(--text-primary); text-align: left; cursor: pointer; transition: border-color .18s, background .18s;
+    }
+    .provider-choice:hover:not(:disabled), .provider-choice.selected {
+      border-color: var(--accent-cyan); background: rgba(0, 229, 255, .08);
+    }
+    .provider-choice:disabled { opacity: .48; cursor: not-allowed; }
+    .provider-choice-copy { display: flex; flex-direction: column; gap: 3px; }
+    .provider-choice-copy small, .provider-choice-status { color: var(--text-muted); font-size: .76rem; }
+    .provider-choice.selected .provider-choice-status { color: var(--accent-cyan); }
+    .provider-choice:disabled .provider-choice-status { color: var(--text-muted); }
     .settings-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -1373,6 +1388,35 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="provider-picker-modal" role="dialog" aria-modal="true" aria-labelledby="provider-picker-title">
+    <div class="modal-card">
+      <h2 id="provider-picker-title">----------- HOLD UP! ------------</h2>
+      <p>Which provider do you wanna choose?</p>
+      <div class="provider-choice-list" id="provider-choice-list">
+        <button class="provider-choice" type="button" data-provider="demo">
+          <span class="provider-choice-copy"><strong>Local Demo</strong><small>Built-in demo responses</small></span>
+          <span class="provider-choice-status">Available</span>
+        </button>
+        <button class="provider-choice" type="button" data-provider="groq">
+          <span class="provider-choice-copy"><strong>Groq</strong><small>Fast AI responses</small></span>
+          <span class="provider-choice-status">Available</span>
+        </button>
+        <button class="provider-choice" type="button" data-provider="google">
+          <span class="provider-choice-copy"><strong>Google AI Studio</strong><small>Requires API key</small></span>
+          <span class="provider-choice-status">Requires key</span>
+        </button>
+        <button class="provider-choice" type="button" data-provider="openai" disabled aria-disabled="true" title="Available January 13, 2027">
+          <span class="provider-choice-copy"><strong>ChatGPT</strong><small>OpenAI integration</small></span>
+          <span class="provider-choice-status">Coming January 13</span>
+        </button>
+      </div>
+      <p id="provider-picker-note" aria-live="polite">Choose a provider, then continue to send your message.</p>
+      <div class="modal-buttons">
+        <button class="btn-secondary" id="cancel-provider-btn" type="button">Cancel</button>
+        <button class="btn-primary" id="confirm-provider-btn" type="button">Use provider &amp; Send</button>
+      </div>
+    </div>
+  </div>
   <script>
     /* ============================================================
        9. LOGIC, WELCOME HERO, FREE & PAID IMAGE/VIDEO GEN (v0.3.4.2)
