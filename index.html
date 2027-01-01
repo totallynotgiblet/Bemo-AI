@@ -1465,6 +1465,11 @@
     const googleKeyInput = document.getElementById("google-key-input");
     const cloudApiUrlInput = document.getElementById("cloud-api-url");
     const providerSelect = document.getElementById("provider-select");
+    const providerPickerModal = document.getElementById("provider-picker-modal");
+    const providerChoiceList = document.getElementById("provider-choice-list");
+    const providerPickerNote = document.getElementById("provider-picker-note");
+    const confirmProviderBtn = document.getElementById("confirm-provider-btn");
+    const cancelProviderBtn = document.getElementById("cancel-provider-btn");
     const imageProviderSelect = document.getElementById("image-provider-select");
     const modelInput = document.getElementById("model-input");
     const imageModelInput = document.getElementById("image-model-input");
@@ -1495,6 +1500,8 @@
 
     let googleApiKey = localStorage.getItem("bemo_google_key") || "";
     let activeProvider = localStorage.getItem("bemo_provider") || (googleApiKey ? "google" : "groq");
+    let pendingProviderChoice = activeProvider;
+    let providerPromptConfirmed = false;
     let imageEngine = localStorage.getItem("bemo_image_engine") || "auto";
     let gemmaModel = localStorage.getItem("bemo_gemma_model") || "gemini-3.8-flash";
     // Beta 9 standardizes Gemini chat on GenerateContent and Gemini 3.8 Flash.
@@ -1521,9 +1528,9 @@
 
     function updateStatusIndicator() {
       const labels = {
-        demo: "⚡ v0.3.4.7 Beta 2 · Local Demo",
-        groq: "⚡ v0.3.4.7 Beta 4 · Live Groq",
-        google: "⚡ v0.3.4.7 Beta 4 · Gemini 3.8 Flash"
+        demo: "⚡ v0.3.4.7 Beta 4 · New Year Update · Local Demo",
+        groq: "⚡ v0.3.4.7 Beta 4 · New Year Update · Live Groq",
+        google: "⚡ v0.3.4.7 Beta 4 · New Year Update · Gemini 3.8 Flash"
       };
       statusIndicator.textContent = labels[activeProvider] || labels.demo;
       statusIndicator.style.color = activeProvider === "demo" ? "var(--text-muted)" : "#00e5ff";
@@ -1629,6 +1636,53 @@
     });
 
     providerSelect.addEventListener("change", syncProviderUi);
+
+    function openProviderPicker() {
+      pendingProviderChoice = activeProvider === "openai" ? "groq" : activeProvider;
+      providerPickerNote.textContent = "Choose a provider, then continue to send your message.";
+      providerChoiceList.querySelectorAll("[data-provider]").forEach(button => {
+        button.classList.toggle("selected", button.dataset.provider === pendingProviderChoice);
+      });
+      providerPickerModal.style.display = "flex";
+    }
+
+    providerChoiceList.querySelectorAll("[data-provider]").forEach(button => {
+      button.addEventListener("click", () => {
+        if (button.disabled) return;
+        pendingProviderChoice = button.dataset.provider;
+        providerChoiceList.querySelectorAll("[data-provider]").forEach(option => {
+          option.classList.toggle("selected", option === button);
+        });
+        providerPickerNote.textContent = pendingProviderChoice === "google" && !googleApiKey
+          ? "Google AI Studio requires an API key. Add it in Config before sending."
+          : "Selected: " + button.querySelector("strong").textContent;
+      });
+    });
+
+    cancelProviderBtn.addEventListener("click", () => {
+      providerPickerModal.style.display = "none";
+    });
+    providerPickerModal.addEventListener("click", event => {
+      if (event.target === providerPickerModal) providerPickerModal.style.display = "none";
+    });
+    confirmProviderBtn.addEventListener("click", () => {
+      if (!pendingProviderChoice || pendingProviderChoice === "openai") return;
+      if (pendingProviderChoice === "google" && !googleApiKey) {
+        providerPickerModal.style.display = "none";
+        openSettingsBtn.click();
+        showCloudNotice("Add your Google AI Studio API key in Config, save settings, then send again.");
+        return;
+      }
+      activeProvider = pendingProviderChoice;
+      providerSelect.value = activeProvider;
+      localStorage.setItem("bemo_provider", activeProvider);
+      updateStatusIndicator();
+      syncProviderUi();
+      providerPickerModal.style.display = "none";
+      providerPromptConfirmed = true;
+      handleSend();
+    });
+
     settingsModal.addEventListener("click", (e) => {
       if (e.target === settingsModal) settingsModal.style.display = "none";
     });
@@ -1644,12 +1698,20 @@
       },
       credits: {
         title: "Credits",
-        html: `<p><strong>Bemo AI</strong></p><p>Created by <strong>Giblet Studios</strong>.</p><p>Development collaboration: <strong>Giblet</strong>.</p><p>AI-assisted development: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.7 Beta 4</strong></p><p>© 2026 Giblet Studios. All rights reserved.</p>`
+        html: `<p><strong>Bemo AI</strong></p><p>Created and developed by <strong>Giblet</strong>.</p><p>AI-assisted development tools: <strong>ChatGPT by OpenAI &amp; Gemini</strong>.</p><p>Build: <strong>v0.3.4.7 Beta 4 — New Year Update</strong></p><p>© 2026–2027. All rights reserved.</p>`
       },
       changelog: {
-        title: "What's new — v0.3.4.7 Beta 4",
+        title: "What's new — New Year Update",
 
-html: `<p><strong>🔄 v0.3.4.7 Beta 4 — Offline Update Sync &amp; Background Notifications</strong></p>
+html: `<p><strong>🎉 New Year Update — January 1, 2027</strong></p>
+<ul>
+<li>Add a provider-selection popup before sending chat messages.</li>
+<li>Choose between Local Demo, Groq, and Google AI Studio (API key required).</li>
+<li>Show ChatGPT as a disabled Coming January 13 option until its planned release.</li>
+<li>Refresh the Credits section for 2027 and clarify the single-developer credit.</li>
+</ul>
+<hr>
+<p><strong>🔄 v0.3.4.7 Beta 4 — Offline Update Sync &amp; Background Notifications</strong></p>
 <ul>
 <li>Refresh the offline app cache whenever a newer app shell is successfully fetched while online.</li>
 <li>Check for Service Worker updates on launch and when the device reconnects.</li>
@@ -2676,6 +2738,12 @@ async function fetchGroqReply(prompt, imageDataUrl = "") {
       const documentName = selectedDocumentName;
       const currentMode = generationMode;
       if (!text && !imageDataUrl && !documentText) return;
+      if (conversationLocked) return;
+      if (currentMode === "chat" && !providerPromptConfirmed) {
+        openProviderPicker();
+        return;
+      }
+      providerPromptConfirmed = false;
       const providerPrompt = documentText
         ? (text || "Please read and summarize the attached document.") + "\n\n[Attached document: " + documentName + "]\n" + documentText
         : text;
